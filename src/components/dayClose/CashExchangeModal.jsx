@@ -37,7 +37,7 @@ export default function CashExchangeModal({ open, onClose, onSubmit, onDone }) {
   return (
     <Modal open={open} onClose={onClose} title="Troca de notas por moedas" maxWidth="min(72vw, 760px)">
       <form onSubmit={submit} className="space-y-4">
-        <div>
+        <div className="pr-14">
           <h3 className="font-bold text-lg text-neutral-900">Troca de notas por moedas</h3>
           <p className="text-sm text-neutral-500 mt-0.5">Use quando tira notas da caixa e as troca por moedas (por exemplo para o hopper). Não é dinheiro novo: o fundo de caixa não muda, só as notas e as moedas que a caixa tem.</p>
         </div>

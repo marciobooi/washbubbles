@@ -402,7 +402,7 @@ export default function AdminPrices() {
         </div>
       )}
 
-      <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar Preço' : 'Novo Preço'} wide>
+      <Modal titleRow open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? 'Editar Preço' : 'Novo Preço'} wide>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>

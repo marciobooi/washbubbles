@@ -39,7 +39,7 @@ export default function HopperRefillModal({ open, onClose, onSubmit, onDone, mod
   return (
     <Modal open={open} onClose={onClose} title={restore ? 'Repor moedas no hopper' : 'Adicionar fundo de caixa'} maxWidth="min(72vw, 760px)">
       <form onSubmit={submit} className="space-y-4">
-        <div>
+        <div className="pr-14">
           <h3 className="font-bold text-lg text-neutral-900">{restore ? 'Repor moedas no hopper' : 'Adicionar fundo de caixa'}</h3>
           <p className="text-sm text-neutral-500 mt-0.5">{restore
             ? 'Use depois de esvaziar o hopper para contar. Escreva as moedas que vai voltar a pôr lá dentro. São as mesmas que já estão no fundo de caixa: o dinheiro não muda, só fica registado o que o hopper tem.'

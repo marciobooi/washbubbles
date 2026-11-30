@@ -783,7 +783,7 @@ function AppInner() {
       />
       <HelpTutorial run={helpOpen} onClose={() => setHelpOpen(false)} />
 
-      <Modal open={machineNotice.open} onClose={closeMachineNotice} title={machineNotice.names.length === 1 ? tr('noticeTitleOne', { name: machineNotice.names[0] }) : tr('noticeTitleMany')}>
+      <Modal titleRow open={machineNotice.open} onClose={closeMachineNotice} title={machineNotice.names.length === 1 ? tr('noticeTitleOne', { name: machineNotice.names[0] }) : tr('noticeTitleMany')}>
         <div className="p-4">
           {machineNotice.names.length === 1 ? (
             <div className="space-y-3">

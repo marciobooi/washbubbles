@@ -358,7 +358,7 @@ export default function AdminPeripherals() {
 
       {/* Configuration Modal */}
       {showConfig && selectedPeripheral && (
-        <Modal open={true} onClose={() => setShowConfig(false)} title={`Configurar ${selectedPeripheral.name}`} wide>
+        <Modal titleRow open={true} onClose={() => setShowConfig(false)} title={`Configurar ${selectedPeripheral.name}`} wide>
           <form onSubmit={handleSaveConfig} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               {availableProtocols.length > 0 && (

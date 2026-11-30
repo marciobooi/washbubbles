@@ -31,7 +31,7 @@ export default function CashWithdrawModal({ open, onClose, onSubmit, onDone, exp
   return (
     <Modal open={open} onClose={onClose} title="Levantamento" maxWidth="min(72vw, 560px)">
       <form onSubmit={submit} className="space-y-4">
-        <div>
+        <div className="pr-14">
           <h3 className="font-bold text-lg text-neutral-900">Levantamento de dinheiro</h3>
           <p className="text-sm text-neutral-500 mt-0.5">
             Registe o dinheiro que retirou da máquina. Não é um fecho: só baixa o valor esperado em caixa

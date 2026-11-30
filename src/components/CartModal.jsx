@@ -799,7 +799,7 @@ export default function CartModal({ open, onClose, onPay = () => {}, onClear = (
       )}
       {/* Card pay prompt */}
       {showCardPrompt && (
-        <Modal open={showCardPrompt} onClose={() => setShowCardPrompt(false)} title={t('cardPayTitle')}>
+        <Modal titleRow open={showCardPrompt} onClose={() => setShowCardPrompt(false)} title={t('cardPayTitle')}>
           <div className="flex flex-col gap-4">
             <label className="text-sm">{t('cardCodeLabel')}</label>
             <input value={cardCode} onChange={(e) => setCardCode(e.target.value)} className="p-3 rounded-lg border" placeholder={t('cardCodePlaceholder')} />
@@ -835,7 +835,7 @@ export default function CartModal({ open, onClose, onPay = () => {}, onClear = (
     {/* cash insert modal */}
     {/* Admin PIN gate */}
     {showPinPrompt && (
-      <Modal open={showPinPrompt} onClose={() => { setShowPinPrompt(false); setPin(''); setPinError(null) }} title={t('pinTitle')}>
+      <Modal titleRow open={showPinPrompt} onClose={() => { setShowPinPrompt(false); setPin(''); setPinError(null) }} title={t('pinTitle')}>
         <div className="space-y-4">
           <p className="text-sm text-neutral-600">
             {t('pinText')}

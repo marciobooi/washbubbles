@@ -203,7 +203,7 @@ export default function AdminTenants() {
         </div>
 
         {/* create */}
-        <Modal open={createOpen} onClose={() => setCreateOpen(false)} title={created ? 'Loja criada' : 'Criar loja'}>
+        <Modal titleRow open={createOpen} onClose={() => setCreateOpen(false)} title={created ? 'Loja criada' : 'Criar loja'}>
           {!created ? (
             <form onSubmit={create} className="space-y-3">
               <p className="text-sm text-neutral-600">A loja começa <b>vazia</b> (nada é copiado de outra). O cliente recebe um email com a ligação para definir a palavra-passe e as instruções para ligar o endereço do site.</p>
@@ -235,7 +235,7 @@ export default function AdminTenants() {
         </Modal>
 
         {/* platform */}
-        <Modal open={!!plat} onClose={() => setPlat(null)} title="Plataforma">
+        <Modal titleRow open={!!plat} onClose={() => setPlat(null)} title="Plataforma">
           {plat && (
             <form onSubmit={savePlatform} className="space-y-3">
               <div><label className="text-sm font-medium">Email de suporte</label><input type="email" className="border p-2 rounded mt-1 w-full" value={plat.supportEmail} onChange={(e) => setPlat({ ...plat, supportEmail: e.target.value })} /><p className="text-xs text-neutral-500 mt-1">Recebe cópia dos emails enviados aos clientes e aparece nos instaladores como contacto de apoio.</p></div>
@@ -257,7 +257,7 @@ export default function AdminTenants() {
         </Modal>
 
         {/* installation file */}
-        <Modal open={!!inst} onClose={() => setInst(null)} title={`Instalação do posto — ${inst?.store?.name || ''}`}>
+        <Modal titleRow open={!!inst} onClose={() => setInst(null)} title={`Instalação do posto — ${inst?.store?.name || ''}`}>
           {inst && (
             <form onSubmit={generate} className="space-y-3">
               <p className="text-sm text-neutral-600">Gera <b>um único ficheiro</b> para o cliente: ele faz duplo clique e o computador fica pronto sozinho. O ficheiro contém a <b>chave do posto</b>: envie-o só ao cliente. Se a loja já tinha um posto, o antigo continua a funcionar até o novo ligar pela primeira vez.</p>
@@ -272,7 +272,7 @@ export default function AdminTenants() {
         </Modal>
 
         {/* DNS check */}
-        <Modal open={!!dns} onClose={() => setDns(null)} title={`DNS — ${dns?.store?.name || ''}`}>
+        <Modal titleRow open={!!dns} onClose={() => setDns(null)} title={`DNS — ${dns?.store?.name || ''}`}>
           {dns?.loading && <p className="text-sm">A verificar…</p>}
           {dns?.data && (
             <div className="space-y-2 text-sm">
@@ -286,7 +286,7 @@ export default function AdminTenants() {
         </Modal>
 
         {/* addresses */}
-        <Modal open={!!addr} onClose={() => setAddr(null)} title={`Endereços — ${addr?.store?.name || ''}`}>
+        <Modal titleRow open={!!addr} onClose={() => setAddr(null)} title={`Endereços — ${addr?.store?.name || ''}`}>
           {addr && (
             <form onSubmit={saveAddr} className="space-y-3">
               <input className="border p-2 rounded w-full" placeholder="www.marcioslvinc.ro" value={addr.value} onChange={(e) => setAddr({ ...addr, value: e.target.value })} autoFocus />

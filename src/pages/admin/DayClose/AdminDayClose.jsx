@@ -97,7 +97,7 @@ export default function AdminDayClose() {
   return (
     <div className="p-4 md:p-6 space-y-5 max-w-6xl mx-auto">
       {/* The report of a close, as the e-mail shows it: nothing is sent */}
-      <Modal open={Boolean(preview)} onClose={() => setPreview(null)} title={preview?.subject || 'Relatório do fecho'} maxWidth="900px">
+      <Modal titleRow open={Boolean(preview)} onClose={() => setPreview(null)} title={preview?.subject || 'Relatório do fecho'} maxWidth="900px">
         {preview && (
           <iframe title="Relatório do fecho" srcDoc={preview.html} sandbox="" className="w-full rounded-lg border border-neutral-200" style={{ height: '78vh' }} />
         )}
@@ -362,7 +362,7 @@ function AddFloatModal({ open, onClose, onAdded }) {
   return (
     <Modal open={open} onClose={onClose} title="Adicionar fundo de caixa">
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
+        <div className="pr-14">
           <h3 className="font-semibold text-sm text-neutral-800">Adicionar fundo de caixa</h3>
           <p className="text-xs text-neutral-400 mt-0.5">
             Dinheiro novo que vai pôr na caixa: conte as moedas e as notas. Entra como fundo de caixa, nunca como venda a depositar no banco. (Se são as mesmas moedas que tirou do hopper para contar, use «Repor» no separador Hopper.)
