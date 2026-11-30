@@ -9,6 +9,7 @@ import { requireAuth } from '../middleware/auth.js'
 import { findUserByApiKey } from '../services/apiKeys.js'
 import { limitKey, accountKey } from '../middleware/limitKey.js'
 import { isSuspended } from '../services/tenantStatus.js'
+import { effectivePermissions } from '../services/permissions.js'
 
 const router = express.Router()
 const JWT_SECRET = process.env.JWT_SECRET // enforced at startup
@@ -79,7 +80,7 @@ router.post('/login', loginLimiter, accountLimiter, async (req, res) => {
 
   // The shop the user belongs to, so the screen can show it and land on the right dashboard.
   const shop = await Tenant.findById(user.tenantId).select('name slug').lean().catch(() => null)
-  return res.json({ token, role: user.role, tenant: shop ? { id: String(user.tenantId), name: shop.name, slug: shop.slug } : null })
+  return res.json({ token, role: user.role, permissions: effectivePermissions(user), tenant: shop ? { id: String(user.tenantId), name: shop.name, slug: shop.slug } : null })
 })
 
 // NOTE: there is deliberately no public /register route.
@@ -185,7 +186,10 @@ router.post('/reset-password', passwordResetLimiter, async (req, res) => {
   res.json({ success: true })
 })
 
-// NOTE: `/auth/me` endpoint removed — prefer using token payloads returned by `/auth/login` for client-side role checks.
-// If you still need server-side user info, reintroduce an authenticated route that returns specific safe fields.
+// The signed-in user's role and permissions, to refresh an open session (an admin may have changed them).
+router.get('/me', requireAuth, (req, res) => {
+  const u = req.userModel
+  res.json({ username: u.username, role: u.role, permissions: effectivePermissions(u) })
+})
 
 export default router

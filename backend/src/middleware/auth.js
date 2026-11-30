@@ -5,6 +5,7 @@ import { findUserByApiKey } from '../services/apiKeys.js'
 import Tenant from '../models/tenant.js'
 import AuditLog from '../models/auditLog.js'
 import { isSuspended } from '../services/tenantStatus.js'
+import { hasPerm } from '../services/permissions.js'
 
 // "Acting as shop X" is written to the audit trail once per superadmin and shop per half hour (not on every request).
 const actingSeen = new Map()
@@ -98,13 +99,7 @@ export function requireRole(...allowed) {
 }
 
 export const requireAdmin = requireRole('ADMIN', 'SUPERADMIN')
-// OPERATOR (a shop assistant): may only start or release a machine by hand, nothing else in the dashboard.
-export const requireMachineOperator = requireRole('ADMIN', 'SUPERADMIN', 'OPERATOR')
-// The shop assistant who runs the till (OPERATOR) also does the cash: day close, float, withdrawals, bank coins and the hopper
-// (empty, put back, top up). Not users, settings, prices, cards or the audit trail.
-export const requireCashStaff = requireRole('ADMIN', 'SUPERADMIN', 'OPERATOR')
-export const requireCashRead = requireRole('ADMIN', 'SUPERADMIN', 'STAFF', 'OPERATOR')
-export const requireDashboardUser = requireRole('ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR')
+export const requireDashboardUser = requireRole('ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR', 'CUSTOM')
 export const requireSuperAdmin = requireRole('SUPERADMIN')
 export const requireKiosk = requireRole('KIOSK')
 
@@ -113,14 +108,12 @@ export const requireKiosk = requireRole('KIOSK')
  *  requireAdmin rejects kiosks. */
 export const requireKioskOrAdmin = requireRole('KIOSK', 'ADMIN', 'SUPERADMIN')
 
-/** Read-only dashboard access: Overview, Transactions, Day-close history,
- *  Cards, Machines — no money/config mutations. */
-export const requireStaffRead = requireRole('ADMIN', 'SUPERADMIN', 'STAFF')
-
-/** Machines + Maintenance tickets + kiosk day-close — no prices/users/
- *  settings/refunds/coupons/audit-log/WhatsApp. */
-export const requireTechnician = requireRole('ADMIN', 'SUPERADMIN', 'TECHNICIAN')
-
-/** Any authenticated dashboard role — the blanket gate for the admin router,
- *  with individual routes narrowing further via the guards above. */
-export const requireAnyStaff = requireRole('ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN')
+/** Dashboard gate by permission (any one of them). Read from the database user, never from the token. */
+export function requirePerm(...anyOf) {
+  return async (req, res, next) => {
+    await requireAuth(req, res, () => {
+      if (!hasPerm(req.userModel, ...anyOf)) return res.status(403).json({ error: 'Forbidden' })
+      next()
+    })
+  }
+}

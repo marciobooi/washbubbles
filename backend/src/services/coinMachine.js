@@ -682,11 +682,12 @@ class CoinMachine extends EventEmitter {
     // A MASTER card (chosen by the admin): it is not a customer card. The staff area opens on the kiosk with no PIN, by a token only that
     // shop's kiosk screens receive. Nothing is loaded, charged or shown to the customer.
     try {
-      const { staffCardFor, issueStaffToken } = await import('./staffCards.js')
+      const { staffCardFor, issueStaffToken, CARD_PERMISSIONS } = await import('./staffCards.js')
       const master = await staffCardFor(this.tenantId, cardNumber)
       if (master) {
         const { broadcastToKiosks } = await import('../wsServer.js')
-        broadcastToKiosks(this.tenantId, 'staff:card_unlock', { token: issueStaffToken(this.tenantId), label: master.label })
+        const permissions = master.permissions || CARD_PERMISSIONS
+        broadcastToKiosks(this.tenantId, 'staff:card_unlock', { token: issueStaffToken(this.tenantId, permissions), label: master.label, permissions })
         await this.auditSystem('staff.card.unlock', { label: master.label, card: `•••${String(cardNumber).slice(-4)}` })
         return
       }

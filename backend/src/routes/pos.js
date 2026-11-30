@@ -192,13 +192,17 @@ function pinMail(tenantId, setAt, subject, text) {
   import('../services/alerts.js').then(({ sendAlertForTenant }) => sendAlertForTenant(tenantId, subject, text)).catch(() => {})
 }
 
-async function checkAdminPin(req, pin) {
+// `perm`: what the action needs from a master card (services/staffCards.js). The PIN does everything.
+async function checkAdminPin(req, pin, perm) {
   if (typeof pin !== 'string' || !pin) return { ok: false, status: 400, error: 'Missing pin' }
 
   // A master card was put in the reader: its token stands in for the PIN (see services/staffCards.js).
   if (typeof pin === 'string' && pin.startsWith('card:')) {
     const { checkStaffToken } = await import('../services/staffCards.js')
-    return checkStaffToken(req.tenantId, pin) ? { ok: true } : { ok: false, status: 401, error: 'Cartão de staff expirado. Volte a pôr o cartão no leitor.' }
+    const card = checkStaffToken(req.tenantId, pin)
+    if (!card) return { ok: false, status: 401, error: 'Cartão de staff expirado. Volte a pôr o cartão no leitor.' }
+    if (perm && !card.permissions.includes(perm)) return { ok: false, status: 403, code: 'card-not-allowed', error: 'Este cartão não tem permissão para esta ação' }
+    return { ok: true }
   }
   const SettingT = withTenant(Setting, req)
   // The admin may turn the PIN off (Definições > Quiosque): then only a master card opens the staff area.
@@ -281,7 +285,7 @@ router.post('/admin/verify-pin', adminPinLimiter, requireKiosk, async (req, res)
  */
 router.get('/day-close/summary', requireKioskOrAdmin, async (req, res) => {
   // The till of the day is for the staff: from the kiosk it needs the PIN (header X-Staff-Pin), as the close itself does.
-  if (req.userModel?.role === 'KIOSK') { req.body = { ...(req.body || {}), pin: String(req.headers['x-staff-pin'] || '') }; if (!(await requireStaffPin(req, res))) return }
+  if (req.userModel?.role === 'KIOSK') { req.body = { ...(req.body || {}), pin: String(req.headers['x-staff-pin'] || '') }; if (!(await requireStaffPin(req, res, 'cash'))) return }
   const { getDayCloseSummary } = await import('../services/dayClose.js')
   res.json(await getDayCloseSummary(req))
 })
@@ -289,7 +293,7 @@ router.get('/day-close/summary', requireKioskOrAdmin, async (req, res) => {
 // Hopper reinforcement from the kiosk: staff PIN, like the day close (a kiosk key alone cannot move money).
 router.post('/hopper/refill', requireKioskOrAdmin, async (req, res) => {
   if (req.userModel?.role === 'KIOSK') {
-    const pinCheck = await checkAdminPin(req, req.body.pin)
+    const pinCheck = await checkAdminPin(req, req.body.pin, 'cash')
     if (!pinCheck.ok) return res.status(pinCheck.status).json({ error: pinCheck.error })
   }
   const { refillHopper } = await import('../services/hopperRefill.js')
@@ -300,7 +304,7 @@ router.post('/hopper/refill', requireKioskOrAdmin, async (req, res) => {
 // The same cash and hopper actions as the admin's, for the person at the kiosk: staff PIN, like the close itself.
 const kioskPin = async (req, res) => {
   if (req.userModel?.role !== 'KIOSK') return true
-  const pinCheck = await checkAdminPin(req, req.body?.pin)
+  const pinCheck = await checkAdminPin(req, req.body?.pin, 'cash')
   if (!pinCheck.ok) { res.status(pinCheck.status).json({ error: pinCheck.error, ...(pinCheck.code ? { code: pinCheck.code } : {}) }); return false }
   return true
 }
@@ -331,7 +335,7 @@ router.post('/hopper/empty', requireKioskOrAdmin, async (req, res) => {
 // The coins of the bank deposit paid out by the hopper: from the kiosk with the staff PIN, like the close itself.
 router.post('/day-close/payout-coins', requireKioskOrAdmin, async (req, res) => {
   if (req.userModel?.role === 'KIOSK') {
-    const pinCheck = await checkAdminPin(req, req.body.pin)
+    const pinCheck = await checkAdminPin(req, req.body.pin, 'cash')
     if (!pinCheck.ok) return res.status(pinCheck.status).json({ error: pinCheck.error, ...(pinCheck.code ? { code: pinCheck.code } : {}) })
   }
   const { payOutBankCoins } = await import('../services/dayClose.js')
@@ -342,7 +346,7 @@ router.post('/day-close/payout-coins', requireKioskOrAdmin, async (req, res) => 
 // Cash taken out of the machine between closes: from the kiosk with the staff PIN, like the close itself.
 router.post('/day-close/withdraw', requireKioskOrAdmin, async (req, res) => {
   if (req.userModel?.role === 'KIOSK') {
-    const pinCheck = await checkAdminPin(req, req.body.pin)
+    const pinCheck = await checkAdminPin(req, req.body.pin, 'cash')
     if (!pinCheck.ok) return res.status(pinCheck.status).json({ error: pinCheck.error, ...(pinCheck.code ? { code: pinCheck.code } : {}) })
   }
   const { createCashWithdrawal } = await import('../services/dayClose.js')
@@ -352,7 +356,7 @@ router.post('/day-close/withdraw', requireKioskOrAdmin, async (req, res) => {
 
 router.post('/day-close', requireKioskOrAdmin, async (req, res) => {
   if (req.userModel?.role === 'KIOSK') {
-    const pinCheck = await checkAdminPin(req, req.body.pin)
+    const pinCheck = await checkAdminPin(req, req.body.pin, 'cash')
     if (!pinCheck.ok) return res.status(pinCheck.status).json({ error: pinCheck.error })
   }
   const { createDayClose } = await import('../services/dayClose.js')
@@ -363,7 +367,7 @@ router.post('/day-close', requireKioskOrAdmin, async (req, res) => {
 // POST /day-close/:id/email — email a Z-report summary of one close. From the kiosk it needs the staff PIN: the report
 // shows the shop's takings and goes to whatever address is typed.
 router.post('/day-close/:id/email', requireKioskOrAdmin, async (req, res) => {
-  if (req.userModel?.role === 'KIOSK' && !(await requireStaffPin(req, res))) return
+  if (req.userModel?.role === 'KIOSK' && !(await requireStaffPin(req, res, 'cash'))) return
   const { emailDayCloseReceipt } = await import('../services/dayClose.js')
   const { status, body } = await emailDayCloseReceipt(req, req.params.id, req.body?.email)
   res.status(status).json(body)
@@ -564,12 +568,12 @@ export function _resetPinGuards() {
   staffPinFails.clear()
   _resetLimitKeys()
 }
-async function requireStaffPin(req, res) {
+async function requireStaffPin(req, res, perm) {
   const ip = limitKey(req) // per kiosk key (never shared with another shop)
   const rec = staffPinFails.get(ip)
   if (rec && Date.now() - rec.since > 15 * 60_000) staffPinFails.delete(ip)
   if ((staffPinFails.get(ip)?.n || 0) >= 5) { res.status(429).json({ error: 'Too many PIN attempts, please try again later.' }); return false }
-  const pinCheck = await checkAdminPin(req, req.body?.pin)
+  const pinCheck = await checkAdminPin(req, req.body?.pin, perm)
   if (!pinCheck.ok) {
     if (pinCheck.status === 401) { const r = staffPinFails.get(ip) || { n: 0, since: Date.now() }; r.n++; staffPinFails.set(ip, r) }
     res.status(pinCheck.status).json({ error: pinCheck.error, ...(pinCheck.code ? { code: pinCheck.code } : {}) })
@@ -581,7 +585,7 @@ async function requireStaffPin(req, res) {
 
 // POST /pos/hardware/reset-link — staff PIN: a new session with the controller when the machines do not start (it only reconnects).
 router.post('/hardware/reset-link', requireKiosk, async (req, res) => {
-  if (!(await requireStaffPin(req, res))) return
+  if (!(await requireStaffPin(req, res, 'reader'))) return
   try {
     const r = await coinMachine.resetControllerLink('staff')
     res.json(r)
@@ -598,7 +602,7 @@ router.get('/central-key/status', requireKiosk, async (req, res) => {
 
 // POST /pos/central-key — change the shop's key to the central server (staff PIN). The key is checked against the server first.
 router.post('/central-key', requireKiosk, async (req, res) => {
-  if (!(await requireStaffPin(req, res))) return
+  if (!(await requireStaffPin(req, res, 'key'))) return
   const { applyCentralKey } = await import('../services/centralKey.js')
   const r = await applyCentralKey(req.body?.key, { serverUrl: req.body?.serverUrl, coin: coinMachine })
   // No connection: keep the key in this shop's database and activate it when the connection returns (the old key keeps working meanwhile).
@@ -620,7 +624,7 @@ router.post('/central-key', requireKiosk, async (req, res) => {
 
 // POST /pos/card/gift — hand a card to a customer for free (staff PIN on every call). Default credit is zero.
 router.post('/card/gift', requireKiosk, shopOnly, async (req, res) => {
-  if (!(await requireStaffPin(req, res))) return
+  if (!(await requireStaffPin(req, res, 'gift'))) return
   try {
     const { issueGiftCard } = await import('../services/giftCard.js')
     const b = req.body || {}
@@ -638,7 +642,7 @@ router.post('/card/gift', requireKiosk, shopOnly, async (req, res) => {
 // behind the staff PIN. Same action as the admin's Iniciar / Parar, and recorded the same way.
 for (const kind of ['start', 'end']) {
   router.post(`/staff/machines/:id/${kind}`, requireKiosk, async (req, res) => {
-    if (!(await requireStaffPin(req, res))) return
+    if (!(await requireStaffPin(req, res, 'machines'))) return
     if (!coinMachine.running) return res.status(409).json({ error: 'Este posto não tem as máquinas ligadas' })
     try {
       const blocks = Math.min(8, Math.max(1, Math.floor(Number(req.body?.blocks)) || 1))

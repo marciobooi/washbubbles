@@ -10,7 +10,9 @@ const userSchema = new Schema({
   password: { type: String, required: true },
   // Enumerated so a role can never be set to an arbitrary string from a request
   // body — the last line of defence behind the route-level role checks.
-  role: { type: String, default: 'USER', enum: ['USER', 'KIOSK', 'ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR'] },
+  role: { type: String, default: 'USER', enum: ['USER', 'KIOSK', 'ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR', 'CUSTOM'] },
+  // What this user may see/do (services/permissions.js). Absent = the role's preset.
+  permissions: { type: [String], default: undefined },
   apiKey: { type: String, default: null },
   // A rotation stages the new key here; the first request that uses it makes it the apiKey (see services/apiKeys.js).
   apiKeyNext: { type: String, default: null },

@@ -2,7 +2,8 @@ import { parseKioskType } from '../utils/kioskTypes.js'
 import { getEmailBrand } from '../services/emailBrand.js'
 import express from 'express'
 import mongoose from 'mongoose'
-import { requireAdmin, requireSuperAdmin, requireStaffRead, requireAnyStaff, requireTechnician, requireMachineOperator, requireDashboardUser, requireCashStaff, requireCashRead } from '../middleware/auth.js'
+import { requireSuperAdmin, requireDashboardUser, requirePerm } from '../middleware/auth.js'
+import { PERMISSIONS, effectivePermissions, hasPerm, isFullAdmin } from '../services/permissions.js'
 import MaintenanceTicket from '../models/maintenanceTicket.js'
 import Coupon from '../models/coupon.js'
 import { sendMail } from '../services/mailer.js'
@@ -52,19 +53,16 @@ router.param('id', (req, res, next, id) => {
   res.status(404).json({ error: 'Not found' })
 })
 
-// Any dashboard role (ADMIN/SUPERADMIN/STAFF/TECHNICIAN) can reach this
-// router at all; individual routes narrow further with requireAdmin,
-// requireStaffRead or requireTechnician below.
+// Any dashboard role reaches this router; every route below then asks for its permission (services/permissions.js).
 router.use(requireDashboardUser)
-// ...but an OPERATOR reaches ONLY the machines (list, manual start / release) and the till and hopper (day close, float, withdrawals, bank coins,
-// exchange, empty / put back / top up the hopper): every other route answers 403 for them.
-const OPERATOR_ALLOWED = (req) =>
-  (req.method === 'GET' && (req.path === '/machines' || req.path === '/shop-status' || req.path === '/day-close' || req.path === '/day-close/summary' || /^\/(day-close|commands)\/[0-9a-f]{24}$/.test(req.path) || /^\/day-close\/[0-9a-f]{24}\/report$/.test(req.path))) ||
-  (req.method === 'POST' && (/^\/machines\/[^/]+\/(start|end|impulse)$/.test(req.path) || req.path === '/day-close' || /^\/day-close\/(adjust-float|withdraw|exchange|payout-coins|preview-report)$/.test(req.path) || /^\/day-close\/[0-9a-f]{24}\/email$/.test(req.path) || /^\/hopper\/(refill|restore|empty)$/.test(req.path)))
-router.use((req, res, next) => {
-  if (req.userModel?.role === 'OPERATOR' && !OPERATOR_ALLOWED(req)) return res.status(403).json({ error: 'Forbidden' })
-  next()
-})
+
+// The only settings the Website screen reads and writes: a `website` user gets these and nothing else.
+const WEBSITE_SETTINGS = new Set(['banners', 'branding.companyName', 'branding.logo', 'branding.primaryColor', 'branding.accentColor', 'landingPage.content', 'legal.info'])
+function requireSettingKey(req, res, next) {
+  const key = req.params.key ?? req.body?.key
+  if (hasPerm(req.userModel, 'settings') || (hasPerm(req.userModel, 'website') && WEBSITE_SETTINGS.has(key))) return next()
+  res.status(403).json({ error: 'Forbidden' })
+}
 
 // A change to what the shop must follow (machines, prices, settings, interfaces, peripherals) is
 // made here on the central server. Tell the shop to pull it NOW instead of waiting for its
@@ -89,7 +87,7 @@ router.use((req, res, next) => {
 })
 
 // list machines
-router.get('/machines', async (req, res) => {
+router.get('/machines', requirePerm('machines.view', 'operations', 'prices'), async (req, res) => {
   const MachineT = withTenant(Machine, req)
   const machines = await MachineT.find().populate('interfaceId', 'name address').sort({ createdAt: -1 })
   // "Ciclos": the paid cycles of each machine, counted from its sales (the stored counter was never incremented and always read 0).
@@ -103,7 +101,7 @@ router.get('/machines', async (req, res) => {
 })
 
 // create machine
-router.post('/machines', requireAdmin, async (req, res) => {
+router.post('/machines', requirePerm('machines.edit'), async (req, res) => {
   const { name, number, brand, model, serialNumber, status, statusText, weight, type, icon, interfaceId, port, activation, tImp } = req.body
   if (!name) return res.status(400).json({ error: 'Missing name' })
   if (type && !['wash', 'dry'].includes(type)) return res.status(400).json({ error: 'Invalid type' })
@@ -139,17 +137,17 @@ router.post('/machines', requireAdmin, async (req, res) => {
 })
 
 // List users (admin only)
-router.get('/users', requireAdmin, async (req, res) => {
+router.get('/users', requirePerm('users'), async (req, res) => {
   const UserT = withTenant(User, req)
   // A shop's own administrators never see (or touch) the platform's superadmins.
-  const users = await UserT.find(req.userModel?.role === 'SUPERADMIN' ? {} : { role: { $ne: 'SUPERADMIN' } }).select('username role apiKey apiKeyNext createdAt').lean()
+  const users = await UserT.find(req.userModel?.role === 'SUPERADMIN' ? {} : { role: { $ne: 'SUPERADMIN' } }).select('username role permissions apiKey apiKeyNext createdAt').lean()
   // mask apiKey; a staged (not yet used) new key is only flagged, never shown
-  const masked = users.map((u) => ({ _id: u._id, username: u.username, role: u.role, apiKey: u.apiKey ? u.apiKey.slice(0, 8) + '…' : null, pendingKey: Boolean(u.apiKeyNext), createdAt: u.createdAt }))
+  const masked = users.map((u) => ({ _id: u._id, username: u.username, role: u.role, permissions: effectivePermissions(u), apiKey: u.apiKey ? u.apiKey.slice(0, 8) + '…' : null, pendingKey: Boolean(u.apiKeyNext), createdAt: u.createdAt }))
   res.json(masked)
 })
 
 // Create user (admin) - accepts an optional `password` field so admins can set credentials directly
-router.post('/users', requireAdmin, async (req, res) => {
+router.post('/users', requirePerm('users'), async (req, res) => {
   const { username, role, password } = req.body
   if (!username) return res.status(400).json({ error: 'Missing username' })
   if (password && (typeof password !== 'string' || password.length < 8)) return res.status(400).json({ error: 'Password must be at least 8 characters' })
@@ -171,11 +169,17 @@ router.post('/users', requireAdmin, async (req, res) => {
   const newRole = role || 'USER'
   const allowedRoles = req.userModel?.role === 'SUPERADMIN' ? [...ASSIGNABLE_ROLES, 'SUPERADMIN'] : ASSIGNABLE_ROLES
   if (!allowedRoles.includes(newRole)) return res.status(400).json({ error: 'Invalid role' })
+  let permissions
+  if (req.body.permissions !== undefined) {
+    permissions = cleanPermissions(req.body.permissions)
+    if (!permissions) return res.status(400).json({ error: 'Invalid permissions' })
+  }
+  if (exceeds(req.userModel, { role: newRole, permissions })) return res.status(403).json({ error: 'Não pode dar permissões que não tem' })
   const apiKey = newRole === 'KIOSK' ? crypto.randomBytes(24).toString('hex') : undefined
   const UserT = withTenant(User, req)
   let user
   try {
-    user = await UserT.create({ username, role: newRole, password: hash, apiKey })
+    user = await UserT.create({ username, role: newRole, password: hash, apiKey, permissions })
   } catch (err) {
     // A name that is already taken (or an invalid role) is an answer for the admin, not a call that never returns.
     if (err?.code === 11000) return res.status(409).json({ error: 'Já existe um utilizador com esse nome' })
@@ -214,7 +218,8 @@ async function refuseIfKiosk(req, res) {
 // What a non-superadmin may not even see: the platform's superadmins (answered as "not found").
 const hideSuperadmins = (req) => (req.userModel?.role === 'SUPERADMIN' ? {} : { role: { $ne: 'SUPERADMIN' } })
 
-router.post('/users/:id/rotate', requireAdmin, async (req, res) => {
+router.post('/users/:id/rotate', requirePerm('users'), async (req, res) => {
+  if (await refuseIfAbove(req, res)) return
   if (mongoose.isValidObjectId(req.params.id)) {
     const target = await withTenant(User, req).findOne({ _id: req.params.id, ...hideSuperadmins(req) }).select('role username').lean()
     if (target?.role === 'KIOSK') {
@@ -234,7 +239,7 @@ router.post('/users/:id/rotate', requireAdmin, async (req, res) => {
 })
 
 // Admin search endpoint: search users and machines by query (admin only)
-router.get('/search', async (req, res) => {
+router.get('/search', requirePerm('machines.view', 'settings'), async (req, res) => {
   const q = strParam(req.query.q)
   if (!q) return res.json({ users: [], machines: [] })
   const regex = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
@@ -246,7 +251,7 @@ router.get('/search', async (req, res) => {
 })
 
 // Get single machine
-router.get('/machines/:id', async (req, res) => {
+router.get('/machines/:id', requirePerm('machines.view', 'settings'), async (req, res) => {
   const MachineT = withTenant(Machine, req)
   const m = await MachineT.findById(req.params.id).lean()
   if (!m) return res.status(404).json({ error: 'Machine not found' })
@@ -254,7 +259,7 @@ router.get('/machines/:id', async (req, res) => {
 })
 
 // Update machine
-router.put('/machines/:id', requireAdmin, async (req, res) => {
+router.put('/machines/:id', requirePerm('machines.edit'), async (req, res) => {
   const { name, number, brand, model, serialNumber, status, statusText, weight, type, icon, interfaceId, port, activation, tImp } = req.body
   if (type && !['wash', 'dry'].includes(type)) return res.status(400).json({ error: 'Invalid type' })
   if (activation && !['high', 'low'].includes(activation)) return res.status(400).json({ error: 'Invalid activation' })
@@ -307,7 +312,7 @@ router.put('/machines/:id', requireAdmin, async (req, res) => {
 })
 
 // Delete machine
-router.delete('/machines/:id', requireAdmin, async (req, res) => {
+router.delete('/machines/:id', requirePerm('machines.edit'), async (req, res) => {
   const MachineT = withTenant(Machine, req)
   const m = await MachineT.findByIdAndDelete(req.params.id)
   if (!m) return res.status(404).json({ error: 'Machine not found' })
@@ -326,7 +331,7 @@ const SHOP_ONLINE_MS = 45_000
 const shopOnline = (lastSeen) => Boolean(lastSeen) && Date.now() - new Date(lastSeen).getTime() < SHOP_ONLINE_MS
 
 // GET /admin/shop-status — is the shop talking to us right now? (drives the banner on the operations page)
-router.get('/shop-status', requireMachineOperator, async (req, res) => {
+router.get('/shop-status', requirePerm('operations'), async (req, res) => {
   const kiosks = await User.find({ tenantId: req.tenantId, role: 'KIOSK' }).select('lastSeen').lean()
   const last = kiosks.map((k) => k.lastSeen).filter(Boolean).sort((a, b) => new Date(b) - new Date(a))[0] || null
   res.json({ known: kiosks.length > 0, online: kiosks.some((k) => shopOnline(k.lastSeen)), lastSeen: last, offlineSeconds: last ? Math.round((Date.now() - new Date(last).getTime()) / 1000) : null })
@@ -374,13 +379,13 @@ async function machineAdminAction(req, res, kind) {
   logAction(req, `machine.admin_${kind}_requested`, 'Machine', machine._id, { name: machine.name })
   res.json({ success: true, queued: true, commandIds: cmds.map((c) => c._id) })
 }
-router.post('/machines/:id/start', requireMachineOperator, (req, res, next) => machineAdminAction(req, res, 'start').catch(next))
-router.post('/machines/:id/end', requireMachineOperator, (req, res, next) => machineAdminAction(req, res, 'end').catch(next))
-router.post('/machines/:id/impulse', requireMachineOperator, (req, res, next) => machineAdminAction(req, res, 'impulse').catch(next))
+router.post('/machines/:id/start', requirePerm('operations'), (req, res, next) => machineAdminAction(req, res, 'start').catch(next))
+router.post('/machines/:id/end', requirePerm('operations'), (req, res, next) => machineAdminAction(req, res, 'end').catch(next))
+router.post('/machines/:id/impulse', requirePerm('operations'), (req, res, next) => machineAdminAction(req, res, 'impulse').catch(next))
 
 // POST /admin/machines/:id/service — logs a manual maintenance visit and
 // resolves the machine's open ticket, if any.
-router.post('/machines/:id/service', requireTechnician, async (req, res) => {
+router.post('/machines/:id/service', requirePerm('maintenance'), async (req, res) => {
   const MachineT = withTenant(Machine, req)
   const machine = await MachineT.findByIdAndUpdate(req.params.id, { lastServicedAt: new Date() }, { new: true })
   if (!machine) return res.status(404).json({ error: 'Machine not found' })
@@ -399,7 +404,7 @@ router.post('/machines/:id/service', requireTechnician, async (req, res) => {
 // 🔧 MAINTENANCE TICKETS
 // =====================
 
-router.get('/maintenance', requireTechnician, async (req, res) => {
+router.get('/maintenance', requirePerm('maintenance'), async (req, res) => {
   const status = strParam(req.query.status)
   const TicketT = withTenant(MaintenanceTicket, req)
   const query = status ? { status } : { status: 'open' }
@@ -407,7 +412,7 @@ router.get('/maintenance', requireTechnician, async (req, res) => {
   res.json(list)
 })
 
-router.put('/maintenance/:id', requireTechnician, async (req, res) => {
+router.put('/maintenance/:id', requirePerm('maintenance'), async (req, res) => {
   const TicketT = withTenant(MaintenanceTicket, req)
   const ticket = await TicketT.findByIdAndUpdate(req.params.id, {
     status: 'resolved',
@@ -424,18 +429,40 @@ router.put('/maintenance/:id', requireTechnician, async (req, res) => {
 // These MUST go through withTenant. With bare `User.findByIdAndUpdate` a tenant-A
 // admin could PUT any superadmin's id with a new password and role and take over
 // the whole platform from one low-value account.
-const ASSIGNABLE_ROLES = ['USER', 'KIOSK', 'ADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR']
+const ASSIGNABLE_ROLES = ['USER', 'KIOSK', 'ADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR', 'CUSTOM']
 
-router.get('/users/:id', requireAdmin, async (req, res) => {
+const cleanPermissions = (v) => (Array.isArray(v) && v.every((p) => PERMISSIONS.includes(p)) ? PERMISSIONS.filter((p) => v.includes(p)) : null)
+
+// Someone who has `users` but is not an admin manages only accounts that can do no more than they can, and gives only what they have.
+const PRIVILEGED_ROLES = ['ADMIN', 'SUPERADMIN', 'KIOSK']
+function exceeds(actor, account) {
+  if (isFullAdmin(actor)) return false
+  const mine = effectivePermissions(actor)
+  return PRIVILEGED_ROLES.includes(account.role) || effectivePermissions(account).some((p) => !mine.includes(p))
+}
+// true (and answered) when the account in :id is out of the actor's reach
+async function refuseIfAbove(req, res) {
+  if (isFullAdmin(req.userModel) || !mongoose.isValidObjectId(req.params.id)) return false
+  const u = await withTenant(User, req).findById(req.params.id).select('role permissions').lean()
+  if (u && exceeds(req.userModel, u)) {
+    res.status(403).json({ error: 'Sem permissão para este utilizador' })
+    return true
+  }
+  return false
+}
+
+router.get('/users/:id', requirePerm('users'), async (req, res) => {
   const UserT = withTenant(User, req)
-  const u = await UserT.findById(req.params.id).select('username role apiKey createdAt').lean()
+  const u = await UserT.findById(req.params.id).select('username role permissions apiKey createdAt').lean()
   if (!u) return res.status(404).json({ error: 'User not found' })
+  if (exceeds(req.userModel, u)) return res.status(403).json({ error: 'Sem permissão para este utilizador' })
   u.apiKey = u.apiKey ? u.apiKey.slice(0, 8) + '…' : null
-  res.json(u)
+  res.json({ ...u, permissions: effectivePermissions(u) })
 })
 
-router.put('/users/:id', requireAdmin, async (req, res) => {
+router.put('/users/:id', requirePerm('users'), async (req, res) => {
   if (await refuseIfKiosk(req, res)) return
+  if (await refuseIfAbove(req, res)) return
   const { username, role, password } = req.body
   const update = {}
   if (username) {
@@ -456,15 +483,27 @@ router.put('/users/:id', requireAdmin, async (req, res) => {
     update.passwordChangedAt = new Date()
   }
   const UserT = withTenant(User, req)
-  const u = await UserT.findOneAndUpdate({ _id: req.params.id, ...hideSuperadmins(req) }, update, { new: true }).select('username role apiKey createdAt')
+  const current = await UserT.findOne({ _id: req.params.id, ...hideSuperadmins(req) }).select('role permissions').lean()
+  if (!current) return res.status(404).json({ error: 'User not found' })
+  let unset = false
+  if (req.body.permissions !== undefined) {
+    update.permissions = cleanPermissions(req.body.permissions)
+    if (!update.permissions) return res.status(400).json({ error: 'Invalid permissions' })
+  } else if (role !== undefined && role !== current.role) {
+    unset = true // a new role without a list starts from that role's preset
+  }
+  const next = { role: update.role ?? current.role, permissions: unset ? undefined : update.permissions ?? current.permissions }
+  if (exceeds(req.userModel, next)) return res.status(403).json({ error: 'Não pode dar permissões que não tem' })
+  const u = await UserT.findOneAndUpdate({ _id: req.params.id, ...hideSuperadmins(req) }, { $set: update, ...(unset ? { $unset: { permissions: 1 } } : {}) }, { new: true }).select('username role permissions apiKey createdAt')
   if (!u) return res.status(404).json({ error: 'User not found' })
   u.apiKey = u.apiKey ? u.apiKey.slice(0, 8) + '…' : null
-  logAction(req, role !== undefined ? 'user.role_change' : 'user.update', 'User', u._id, { username: u.username, role: u.role })
-  res.json(u)
+  logAction(req, role !== undefined ? 'user.role_change' : 'user.update', 'User', u._id, { username: u.username, role: u.role, permissions: effectivePermissions(u) })
+  res.json({ ...u.toObject(), permissions: effectivePermissions(u) })
 })
 
-router.delete('/users/:id', requireAdmin, async (req, res) => {
+router.delete('/users/:id', requirePerm('users'), async (req, res) => {
   if (await refuseIfKiosk(req, res)) return
+  if (await refuseIfAbove(req, res)) return
   const UserT = withTenant(User, req)
   // Refuse to delete yourself — an admin locking themselves out of their own
   // tenant needs a superadmin to recover it.
@@ -479,7 +518,7 @@ router.delete('/users/:id', requireAdmin, async (req, res) => {
 
 // Transactions (Sales)
 // Optional ?from= & ?to= (ISO instants) limit it to a period, so an older day is never cut off by the row cap.
-router.get('/transactions', requireStaffRead, async (req, res) => {
+router.get('/transactions', requirePerm('transactions.view'), async (req, res) => {
   const SaleT = withTenant(Sale, req)
   const q = {}
   const from = req.query.from ? new Date(String(req.query.from)) : null
@@ -503,7 +542,7 @@ function csvCell(v) {
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s
 }
 
-router.get('/transactions/export.csv', requireStaffRead, async (req, res) => {
+router.get('/transactions/export.csv', requirePerm('transactions.view'), async (req, res) => {
   const { from, to } = req.query
   const type = strParam(req.query.type)
   const query = {}
@@ -535,7 +574,7 @@ router.get('/transactions/export.csv', requireStaffRead, async (req, res) => {
   res.send(lines.join('\n'))
 })
 
-router.get('/transactions/:id', requireStaffRead, async (req, res) => {
+router.get('/transactions/:id', requirePerm('transactions.view'), async (req, res) => {
   const SaleT = withTenant(Sale, req)
   const t = await SaleT.findById(req.params.id).populate('machineId').populate('cardId').lean()
   if (!t) return res.status(404).json({ error: 'Transaction not found' })
@@ -555,7 +594,7 @@ async function payOutForRefund(req, amount, sale) {
   return payOutViaHopper(req, amount, { reason: 'refund (remoto)', saleId: String(sale._id) })
 }
 
-router.post('/transactions/:id/refund', requireAdmin, async (req, res) => {
+router.post('/transactions/:id/refund', requirePerm('transactions.refund'), async (req, res) => {
   const reason = String(req.body?.reason || '').trim()
   if (!reason) return res.status(400).json({ error: 'A refund reason is required' })
 
@@ -673,20 +712,20 @@ router.post('/transactions/:id/refund', requireAdmin, async (req, res) => {
 })
 
 // Loyalty Cards (admin)
-router.get('/cards', requireStaffRead, async (req, res) => {
+router.get('/cards', requirePerm('cards.view'), async (req, res) => {
   const CardT = withTenant(Card, req)
   const list = await CardT.find().sort({ createdAt: -1 }).lean()
   res.json(list)
 })
 
-router.get('/cards/:id', requireStaffRead, async (req, res) => {
+router.get('/cards/:id', requirePerm('cards.view'), async (req, res) => {
   const CardT = withTenant(Card, req)
   const c = await CardT.findById(req.params.id).lean()
   if (!c) return res.status(404).json({ error: 'Card not found' })
   res.json(c)
 })
 
-router.post('/cards', requireAdmin, async (req, res) => {
+router.post('/cards', requirePerm('cards.edit'), async (req, res) => {
   const { code, balance = 0, metadata } = req.body
   if (!code) return res.status(400).json({ error: 'Missing code' })
   const CardT = withTenant(Card, req)
@@ -699,7 +738,7 @@ router.post('/cards', requireAdmin, async (req, res) => {
   res.json(c)
 })
 
-router.put('/cards/:id', requireAdmin, async (req, res) => {
+router.put('/cards/:id', requirePerm('cards.edit'), async (req, res) => {
   const { balance, metadata } = req.body
   const CardT = withTenant(Card, req)
   const before = await CardT.findById(req.params.id).lean()
@@ -730,13 +769,13 @@ router.put('/cards/:id', requireAdmin, async (req, res) => {
 })
 
 // GET /admin/cards/:id/history — Full audit trail for a card
-router.get('/cards/:id/history', requireStaffRead, async (req, res) => {
+router.get('/cards/:id/history', requirePerm('cards.view'), async (req, res) => {
   const SaleT = withTenant(Sale, req)
   const history = await SaleT.find({ cardId: req.params.id }).sort({ createdAt: -1 }).lean()
   res.json(history)
 })
 
-router.post('/transactions', requireAdmin, async (req, res) => {
+router.post('/transactions', requirePerm('transactions.refund'), async (req, res) => {
   const { machineId, amount, items, type, method, inserted, change } = req.body
   // Allow admin_start transactions with no amount (defaults to 0)
   if (!machineId && type !== 'recharge') return res.status(400).json({ error: 'Missing machineId or invalid type' })
@@ -750,31 +789,31 @@ router.post('/transactions', requireAdmin, async (req, res) => {
 })
 
 // What the page shows before this shop has saved anything: the editor starts from it (a new shop gets a neutral page, never FreshBubbles' facts)
-router.get('/landing/defaults', requireAdmin, async (req, res) => {
+router.get('/landing/defaults', requirePerm('website'), async (req, res) => {
   const { landingBaseFor } = await import('../services/landingBase.js')
   const { base, neutral } = await landingBaseFor(req.tenantId)
   res.json({ neutral, content: base })
 })
 
 // Translations of the public page (freshbubbles.pt/en, /fr, /de, /es) — see services/landingTranslate.js
-router.get('/landing/translations', requireAdmin, async (req, res) => {
+router.get('/landing/translations', requirePerm('website'), async (req, res) => {
   const [translations, status] = await Promise.all([getTranslations(req.tenantId), getStatus(req.tenantId)])
   const langs = Object.fromEntries(Object.entries(translations).map(([l, v]) => [l, { at: v.at, sourceHash: v.sourceHash }]))
   res.json({ enabled: translatorEnabled(), status, langs })
 })
 // Legal texts: the admin writes Portuguese only; saving them (setting legal.info, below) starts the automatic
 // translation into en/fr/de/es in the background. These two endpoints let the page show progress or ask again.
-router.get('/legal/status', requireAdmin, async (req, res) => {
+router.get('/legal/status', requirePerm('website'), async (req, res) => {
   res.json(await getLegalStatus(req.tenantId))
 })
-router.post('/legal/translate', requireAdmin, async (req, res) => {
+router.post('/legal/translate', requirePerm('website'), async (req, res) => {
   const started = translateLegalSoon(req.tenantId)
   if (!started) return res.status(503).json({ error: 'O tradutor automático não está configurado neste servidor' })
   logAction(req, 'legal.translate_requested', 'Setting', 'legal.info', {})
   res.json({ started: true })
 })
 
-router.post('/landing/translate', requireAdmin, async (req, res) => {
+router.post('/landing/translate', requirePerm('website'), async (req, res) => {
   if (!translatorEnabled()) return res.status(409).json({ error: 'Automatic translation is not configured on this server (TRANSLATE_URL)' })
   translateLanding(req.tenantId).catch((err) => console.warn('[landing-translate]', err.message))
   logAction(req, 'landing.translate_requested', 'Setting', 'landingPage.content', {})
@@ -782,11 +821,11 @@ router.post('/landing/translate', requireAdmin, async (req, res) => {
 })
 
 // The small dictionary behind the page's translations (services/landingGlossary.js). Saving it translates again.
-router.get('/landing/glossary', requireAdmin, async (req, res) => {
+router.get('/landing/glossary', requirePerm('website'), async (req, res) => {
   const g = await loadGlossary(Setting, req.tenantId)
   res.json({ entries: g.entries, isDefault: g.isDefault })
 })
-router.put('/landing/glossary', requireAdmin, async (req, res) => {
+router.put('/landing/glossary', requirePerm('website'), async (req, res) => {
   let entries
   try { entries = sanitizeGlossary(req.body && req.body.entries) } catch (err) { return res.status(400).json({ error: err.message }) }
   await Setting.findOneAndUpdate({ tenantId: req.tenantId, key: GLOSSARY_KEY }, { $set: { value: entries } }, { upsert: true })
@@ -794,7 +833,7 @@ router.put('/landing/glossary', requireAdmin, async (req, res) => {
   translateLandingSoon(req.tenantId)
   res.json({ success: true, entries, isDefault: false })
 })
-router.delete('/landing/glossary', requireAdmin, async (req, res) => {
+router.delete('/landing/glossary', requirePerm('website'), async (req, res) => {
   await Setting.deleteOne({ tenantId: req.tenantId, key: GLOSSARY_KEY })
   logAction(req, 'landing.glossary_reset', 'Setting', GLOSSARY_KEY, {})
   translateLandingSoon(req.tenantId)
@@ -803,24 +842,25 @@ router.delete('/landing/glossary', requireAdmin, async (req, res) => {
 })
 
 // Settings (simple key/value store)
-router.get('/settings', requireAdmin, async (req, res) => {
+router.get('/settings', requirePerm('settings', 'website'), async (req, res) => {
   const SettingT = withTenant(Setting, req)
   // sync.* are this shop's private settings (a key waiting for the connection): never listed. Secrets are listed as set / not set,
   // never with their value (the screen that edits one reads it on its own, see GET /settings/:key).
   const SECRET_SETTINGS = new Set(['adminPin', 'adminPin.history', 'payments.mbway.apiKey', 'shopmail.account', 'invoicing.config'])
   const list = (await SettingT.find().lean())
     .filter((s) => !String(s.key).startsWith('sync.'))
+    .filter((s) => hasPerm(req.userModel, 'settings') || WEBSITE_SETTINGS.has(s.key))
     .map((s) => (SECRET_SETTINGS.has(s.key) ? { ...s, value: s.value ? '••••••' : s.value } : s))
   res.json(list)
 })
 
 // WebSocket client diagnostics (admin only)
-router.get('/ws/clients', requireAdmin, async (req, res) => {
+router.get('/ws/clients', requirePerm('settings'), async (req, res) => {
   const clients = listClients()
   res.json(clients)
 })
 
-router.post('/ws/clients/disconnect', requireAdmin, async (req, res) => {
+router.post('/ws/clients/disconnect', requirePerm('settings'), async (req, res) => {
   const { id } = req.body
   if (!id) return res.status(400).json({ error: 'Missing id' })
   const ok = disconnectClient(id)
@@ -828,7 +868,7 @@ router.post('/ws/clients/disconnect', requireAdmin, async (req, res) => {
   res.json({ success: true })
 })
 
-router.get('/settings/:key', requireAdmin, async (req, res) => {
+router.get('/settings/:key', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
   if (req.params.key === 'invoicing.config') return res.json({ key: req.params.key, value: null }) // see /invoicing
   if (req.params.key === 'shopmail.account') return res.json({ key: req.params.key, value: null }) // see /shop-mail
   if (String(req.params.key).startsWith('sync.')) return res.json({ key: req.params.key, value: null })
@@ -849,7 +889,7 @@ router.get('/settings/:key', requireAdmin, async (req, res) => {
 })
 
 // ---- Fluxos: every customer action as one log with its steps (models/flow.js) ---------------------------------------------------------
-router.get('/flows', requireStaffRead, async (req, res) => {
+router.get('/flows', requirePerm('overview', 'audit'), async (req, res) => {
   const FlowModel = (await import('../models/flow.js')).default
   const q = req.query || {}
   const filter = {}
@@ -881,7 +921,7 @@ router.get('/flows', requireStaffRead, async (req, res) => {
   res.json({ total, page, limit, flows })
 })
 
-router.get('/flows/:id', requireStaffRead, async (req, res) => {
+router.get('/flows/:id', requirePerm('overview', 'audit'), async (req, res) => {
   const FlowModel = (await import('../models/flow.js')).default
   const f = await withTenant(FlowModel, req).findOne(mongoose.isValidObjectId(req.params.id) ? { _id: req.params.id } : { flowId: String(req.params.id) }).lean()
   if (!f) return res.status(404).json({ error: 'Flow not found' })
@@ -889,12 +929,12 @@ router.get('/flows/:id', requireStaffRead, async (req, res) => {
 })
 
 // Which alerts and reports the admin receives by e-mail: the list (services/alertTypes.js) and what is chosen.
-router.get('/alerts/catalog', requireAdmin, async (req, res) => {
+router.get('/alerts/catalog', requirePerm('settings'), async (req, res) => {
   const { catalog, effectivePrefs } = await import('../services/alertTypes.js')
   const row = await withTenant(Setting, req).findOne({ key: 'alerts.prefs' }).lean()
   res.json({ ...catalog(), prefs: effectivePrefs(row?.value || {}) })
 })
-router.put('/alerts/prefs', requireAdmin, async (req, res) => {
+router.put('/alerts/prefs', requirePerm('settings'), async (req, res) => {
   const { ALERT_TYPES, effectivePrefs } = await import('../services/alertTypes.js')
   const { resetAlertPrefsCache } = await import('../services/alerts.js')
   const given = req.body?.prefs
@@ -908,11 +948,11 @@ router.put('/alerts/prefs', requireAdmin, async (req, res) => {
 })
 
 // The shop's own e-mail identity (support address, optional own mailbox): services/shopMail.js
-router.get('/shop-mail', requireAdmin, async (req, res) => {
+router.get('/shop-mail', requirePerm('settings'), async (req, res) => {
   const { getShopMailPublic } = await import('../services/shopMail.js')
   res.json(await getShopMailPublic(req.tenantId))
 })
-router.put('/shop-mail', requireAdmin, async (req, res) => {
+router.put('/shop-mail', requirePerm('settings'), async (req, res) => {
   const { saveShopMail, getShopMailPublic } = await import('../services/shopMail.js')
   try { await saveShopMail(req.tenantId, req.body || {}) } catch (err) { if (err.status) return res.status(err.status).json({ error: err.message }); throw err }
   const a = req.body?.account
@@ -920,7 +960,7 @@ router.put('/shop-mail', requireAdmin, async (req, res) => {
   res.json(await getShopMailPublic(req.tenantId))
 })
 // Sends a test message to the support address through the shop's current setup, and says what happened.
-router.post('/shop-mail/test', requireAdmin, async (req, res) => {
+router.post('/shop-mail/test', requirePerm('settings'), async (req, res) => {
   const { getShopMail } = await import('../services/shopMail.js')
   const sm = await getShopMail(req.tenantId)
   const to = String(req.body?.to || sm.supportEmail || '').trim()
@@ -945,26 +985,26 @@ const invoicingState = async (inv, tenantId) => {
     invoices: await Invoice.find({ tenantId }).sort({ createdAt: -1 }).limit(50).lean(),
   }
 }
-router.get('/invoicing', requireAdmin, invoicingRoute(async (inv, req, res) => res.json(await invoicingState(inv, req.tenantId))))
-router.put('/invoicing', requireAdmin, invoicingRoute(async (inv, req, res) => {
+router.get('/invoicing', requirePerm('settings'), invoicingRoute(async (inv, req, res) => res.json(await invoicingState(inv, req.tenantId))))
+router.put('/invoicing', requirePerm('settings'), invoicingRoute(async (inv, req, res) => {
   await inv.saveConfig(req.tenantId, req.body || {})
   const { clientSecret, atPassword, ...safe } = req.body || {}
   logAction(req, 'invoicing.update', 'Setting', 'invoicing', { ...safe, secretChanged: !!(clientSecret || atPassword) })
   res.json(await invoicingState(inv, req.tenantId))
 }))
-router.post('/invoicing/settle/:saleId', requireAdmin, invoicingRoute(async (inv, req, res) => {
+router.post('/invoicing/settle/:saleId', requirePerm('settings'), invoicingRoute(async (inv, req, res) => {
   const doc = await inv.settle(req.tenantId, req.params.saleId, req.body || {})
   logAction(req, 'invoicing.settle', 'Sale', req.params.saleId, { amount: doc.amount })
   res.json(await invoicingState(inv, req.tenantId))
 }))
-router.post('/invoicing/retry/:id', requireAdmin, invoicingRoute(async (inv, req, res) => {
+router.post('/invoicing/retry/:id', requirePerm('settings'), invoicingRoute(async (inv, req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' })
   await inv.retry(req.tenantId, req.params.id)
   logAction(req, 'invoicing.retry', 'Invoice', req.params.id, {})
   res.json(await invoicingState(inv, req.tenantId))
 }))
 
-router.post('/settings', requireAdmin, async (req, res) => {
+router.post('/settings', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
   const { key, value } = req.body
   if (!key || typeof key !== 'string' || key.length > 100) return res.status(400).json({ error: 'Missing key' })
   // sync.* is the link between the shop and the central server (keys, pending key changes): written by the server itself, never from this form.
@@ -1079,7 +1119,7 @@ const upload = multer({
   }
 })
 
-router.post('/settings/logo', requireAdmin, (req, res) => {
+router.post('/settings/logo', requirePerm('website'), (req, res) => {
   upload.single('logo')(req, res, async function (err) {
     if (err) {
       console.error('Multer error', err)
@@ -1124,7 +1164,7 @@ router.post('/settings/logo', requireAdmin, (req, res) => {
 // route this doesn't write any Setting itself: a banner image belongs to one
 // entry in the `banners` array, not a single key, so the admin UI uploads
 // the file first, gets a URL back, and saves the whole array afterward.
-router.post('/settings/banner-image', requireAdmin, (req, res) => {
+router.post('/settings/banner-image', requirePerm('website'), (req, res) => {
   upload.single('image')(req, res, async function (err) {
     if (err) {
       console.error('Multer error', err)
@@ -1160,7 +1200,7 @@ router.post('/settings/banner-image', requireAdmin, (req, res) => {
   })
 })
 
-router.delete('/settings/:key', requireAdmin, async (req, res) => {
+router.delete('/settings/:key', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
   await withTenant(Setting, req).findOneAndDelete({ key: req.params.key })
   logAction(req, 'setting.delete', 'Setting', req.params.key)
   res.json({ success: true })
@@ -1171,14 +1211,14 @@ router.delete('/settings/:key', requireAdmin, async (req, res) => {
 // =====================
 
 // List all interfaces
-router.get('/interfaces', async (req, res) => {
+router.get('/interfaces', requirePerm('machines.view', 'settings'), async (req, res) => {
   const InterfaceT = withTenant(Interface, req)
   const interfaces = await InterfaceT.find().sort({ createdAt: -1 })
   res.json(interfaces)
 })
 
 // Get single interface
-router.get('/interfaces/:id', async (req, res) => {
+router.get('/interfaces/:id', requirePerm('machines.view', 'settings'), async (req, res) => {
   const InterfaceT = withTenant(Interface, req)
   const iface = await InterfaceT.findById(req.params.id).lean()
   if (!iface) return res.status(404).json({ error: 'Interface not found' })
@@ -1186,7 +1226,7 @@ router.get('/interfaces/:id', async (req, res) => {
 })
 
 // Create interface
-router.post('/interfaces', requireAdmin, async (req, res) => {
+router.post('/interfaces', requirePerm('settings'), async (req, res) => {
   const { name, brand, model, serialNumber, address, ports, tOn, tOff, status } = req.body
   if (!name) return res.status(400).json({ error: 'Missing name' })
   if (!serialNumber) return res.status(400).json({ error: 'Missing serial number' })
@@ -1370,7 +1410,7 @@ router.post('/setup/tenant-complete', requireSuperAdmin, async (req, res) => {
 })
 
 // Update interface
-router.put('/interfaces/:id', requireAdmin, async (req, res) => {
+router.put('/interfaces/:id', requirePerm('settings'), async (req, res) => {
   const { name, brand, model, serialNumber, address, ports, tOn, tOff, status } = req.body
   const update = {}
   if (name !== undefined) update.name = name
@@ -1390,7 +1430,7 @@ router.put('/interfaces/:id', requireAdmin, async (req, res) => {
 })
 
 // Delete interface
-router.delete('/interfaces/:id', requireAdmin, async (req, res) => {
+router.delete('/interfaces/:id', requirePerm('settings'), async (req, res) => {
   const iface = await withTenant(Interface, req).findByIdAndDelete(req.params.id)
   if (!iface) return res.status(404).json({ error: 'Interface not found' })
   logAction(req, 'interface.delete', 'Interface', req.params.id, { name: iface?.name })
@@ -1398,7 +1438,7 @@ router.delete('/interfaces/:id', requireAdmin, async (req, res) => {
 })
 
 // Toggle interface status (activate/deactivate/fault)
-router.post('/interfaces/:id/status', requireAdmin, async (req, res) => {
+router.post('/interfaces/:id/status', requirePerm('settings'), async (req, res) => {
   const { status } = req.body
   if (!['active', 'inactive', 'fault'].includes(status)) {
     return res.status(400).json({ error: 'Invalid status. Must be active, inactive, or fault' })
@@ -1412,13 +1452,13 @@ router.post('/interfaces/:id/status', requireAdmin, async (req, res) => {
 // ==================== PRICES ====================
 
 // List all prices
-router.get('/prices', requireAdmin, async (req, res) => {
+router.get('/prices', requirePerm('prices'), async (req, res) => {
   const prices = await withTenant(Price, req).find().sort({ type: 1, weight: 1 })
   res.json(prices)
 })
 
 // Get price by type and weight (for machine lookup)
-router.get('/prices/lookup', requireAdmin, async (req, res) => {
+router.get('/prices/lookup', requirePerm('prices'), async (req, res) => {
   const type = strParam(req.query.type)
   const weight = strParam(req.query.weight)
   if (!type || !weight) return res.status(400).json({ error: 'Missing type or weight' })
@@ -1428,14 +1468,14 @@ router.get('/prices/lookup', requireAdmin, async (req, res) => {
 })
 
 // Get single price
-router.get('/prices/:id', requireAdmin, async (req, res) => {
+router.get('/prices/:id', requirePerm('prices'), async (req, res) => {
   const price = await withTenant(Price, req).findById(req.params.id)
   if (!price) return res.status(404).json({ error: 'Price not found' })
   res.json(price)
 })
 
 // Create price
-router.post('/prices', requireAdmin, async (req, res) => {
+router.post('/prices', requirePerm('prices'), async (req, res) => {
   const { type, weight, duration, cashPrice, cardPrice, mobilePrice } = req.body
   if (!type || !['wash', 'dry'].includes(type)) return res.status(400).json({ error: 'Invalid type' })
   if (weight == null || weight <= 0) return res.status(400).json({ error: 'Invalid weight' })
@@ -1457,7 +1497,7 @@ router.post('/prices', requireAdmin, async (req, res) => {
 })
 
 // Update price
-router.put('/prices/:id', requireAdmin, async (req, res) => {
+router.put('/prices/:id', requirePerm('prices'), async (req, res) => {
   const { type, weight, duration, cashPrice, cardPrice, mobilePrice } = req.body
   
   // Check if changing type+weight would conflict with existing
@@ -1491,7 +1531,7 @@ router.put('/prices/:id', requireAdmin, async (req, res) => {
 })
 
 // Delete price
-router.delete('/prices/:id', requireAdmin, async (req, res) => {
+router.delete('/prices/:id', requirePerm('prices'), async (req, res) => {
   const price = await withTenant(Price, req).findByIdAndDelete(req.params.id)
   if (!price) return res.status(404).json({ error: 'Price not found' })
   logAction(req, 'price.delete', 'Price', req.params.id, { type: price?.type, weight: price?.weight })
@@ -1500,12 +1540,12 @@ router.delete('/prices/:id', requireAdmin, async (req, res) => {
 
 // ==================== COUPONS ====================
 
-router.get('/coupons', requireAdmin, async (req, res) => {
+router.get('/coupons', requirePerm('coupons'), async (req, res) => {
   const list = await withTenant(Coupon, req).find().sort({ createdAt: -1 })
   res.json(list)
 })
 
-router.post('/coupons', requireAdmin, async (req, res) => {
+router.post('/coupons', requirePerm('coupons'), async (req, res) => {
   const { code, discountType, discountValue, appliesTo, maxRedemptions, expiresAt, active } = req.body
   if (!code) return res.status(400).json({ error: 'Missing code' })
   if (!['percent', 'fixed'].includes(discountType)) return res.status(400).json({ error: 'Invalid discountType' })
@@ -1528,7 +1568,7 @@ router.post('/coupons', requireAdmin, async (req, res) => {
   res.json(coupon)
 })
 
-router.put('/coupons/:id', requireAdmin, async (req, res) => {
+router.put('/coupons/:id', requirePerm('coupons'), async (req, res) => {
   const { discountType, discountValue, appliesTo, maxRedemptions, expiresAt, active } = req.body
   const update = {}
   if (discountType !== undefined) update.discountType = discountType
@@ -1544,7 +1584,7 @@ router.put('/coupons/:id', requireAdmin, async (req, res) => {
   res.json(coupon)
 })
 
-router.delete('/coupons/:id', requireAdmin, async (req, res) => {
+router.delete('/coupons/:id', requirePerm('coupons'), async (req, res) => {
   const coupon = await withTenant(Coupon, req).findByIdAndDelete(req.params.id)
   if (!coupon) return res.status(404).json({ error: 'Coupon not found' })
   logAction(req, 'coupon.delete', 'Coupon', req.params.id, { code: coupon?.code })
@@ -1554,7 +1594,7 @@ router.delete('/coupons/:id', requireAdmin, async (req, res) => {
 // ==================== MARKETING ====================
 
 // GET /admin/marketing/opt-in-count — how many customers a broadcast would reach.
-router.get('/marketing/opt-in-count', requireAdmin, async (req, res) => {
+router.get('/marketing/opt-in-count', requirePerm('coupons'), async (req, res) => {
   const count = await withTenant(Card, req).count({ marketingOptIn: true, email: { $nin: [null, ''] } })
   res.json({ count })
 })
@@ -1562,7 +1602,7 @@ router.get('/marketing/opt-in-count', requireAdmin, async (req, res) => {
 // POST /admin/marketing/broadcast — emails every opted-in customer with an
 // email on file. Reuses mailer.js directly (same sendMail shape alerts.js
 // and the receipt route already use) — no new transport.
-router.post('/marketing/broadcast', requireAdmin, async (req, res) => {
+router.post('/marketing/broadcast', requirePerm('coupons'), async (req, res) => {
   const subject = String(req.body?.subject || '').trim()
   const message = String(req.body?.message || '').trim()
   if (!subject || !message) return res.status(400).json({ error: 'Subject and message are required' })
@@ -1595,13 +1635,13 @@ router.post('/marketing/broadcast', requireAdmin, async (req, res) => {
 // ===== PERIPHERALS =====
 
 // List peripherals
-router.get('/peripherals', async (req, res) => {
+router.get('/peripherals', requirePerm('machines.view', 'settings'), async (req, res) => {
   const peripherals = await withTenant(Peripheral, req).find().sort({ type: 1, name: 1 })
   res.json(peripherals)
 })
 
 // Create peripheral
-router.post('/peripherals', requireAdmin, async (req, res) => {
+router.post('/peripherals', requirePerm('settings'), async (req, res) => {
   const { name, type, enabled, protocol, address, brand, model, serialNumber, status, image } = req.body
   if (!name || !type) return res.status(400).json({ error: 'Missing required fields' })
 
@@ -1613,7 +1653,7 @@ router.post('/peripherals', requireAdmin, async (req, res) => {
 })
 
 // Update peripheral
-router.put('/peripherals/:id', requireAdmin, async (req, res) => {
+router.put('/peripherals/:id', requirePerm('settings'), async (req, res) => {
   const { name, type, enabled, protocol, address, brand, model, serialNumber, status, image } = req.body
   
   const update = {}
@@ -1635,7 +1675,7 @@ router.put('/peripherals/:id', requireAdmin, async (req, res) => {
 })
 
 // Delete peripheral
-router.delete('/peripherals/:id', requireAdmin, async (req, res) => {
+router.delete('/peripherals/:id', requirePerm('settings'), async (req, res) => {
   const peripheral = await withTenant(Peripheral, req).findByIdAndDelete(req.params.id)
   if (!peripheral) return res.status(404).json({ error: 'Peripheral not found' })
   logAction(req, 'peripheral.delete', 'Peripheral', req.params.id, { name: peripheral?.name })
@@ -1647,7 +1687,7 @@ router.delete('/peripherals/:id', requireAdmin, async (req, res) => {
 // =====================
 
 // GET /admin/day-close — list previous closes (newest first, limit 90)
-router.get('/day-close', requireCashRead, async (req, res) => {
+router.get('/day-close', requirePerm('cash.view'), async (req, res) => {
   const DayClose = (await import('../models/dayClose.js')).default
   const DayCloseT = withTenant(DayClose, req)
   const list = await DayCloseT.find().sort({ createdAt: -1 }).limit(90).lean()
@@ -1655,13 +1695,13 @@ router.get('/day-close', requireCashRead, async (req, res) => {
 })
 
 // GET /admin/day-close/summary — live sales totals + reconciliation data for the current open session
-router.get('/day-close/summary', requireCashRead, async (req, res) => {
+router.get('/day-close/summary', requirePerm('cash.view'), async (req, res) => {
   const { getDayCloseSummary } = await import('../services/dayClose.js')
   res.json(await getDayCloseSummary(req))
 })
 
 // GET /admin/day-close/:id — single record
-router.get('/day-close/:id', requireCashRead, async (req, res) => {
+router.get('/day-close/:id', requirePerm('cash.view'), async (req, res) => {
   const DayClose = (await import('../models/dayClose.js')).default
   const DayCloseT = withTenant(DayClose, req)
   const dc = await DayCloseT.findById(req.params.id).lean()
@@ -1672,14 +1712,14 @@ router.get('/day-close/:id', requireCashRead, async (req, res) => {
 // POST /admin/day-close — close / reconcile the current cash session.
 // Shared with the kiosk's own staff-mode wizard — see routes/pos.js and
 // services/dayClose.js, the single implementation both call into.
-router.post('/day-close', requireCashStaff, async (req, res) => {
+router.post('/day-close', requirePerm('cash.manage'), async (req, res) => {
   const { createDayClose } = await import('../services/dayClose.js')
   const { status, body } = await createDayClose(req, req.body)
   res.status(status).json(body)
 })
 
 // POST /admin/hopper/refill — coins brought from outside into the hopper (stock +, booked as float).
-router.post('/hopper/refill', requireCashStaff, async (req, res) => {
+router.post('/hopper/refill', requirePerm('cash.manage'), async (req, res) => {
   const { refillHopper } = await import('../services/hopperRefill.js')
   const { status, body } = await refillHopper(req, req.body || {})
   if (status === 200) logAction(req, 'hopper.refill', 'Peripheral', null, { coins: req.body?.coins })
@@ -1687,7 +1727,7 @@ router.post('/hopper/refill', requireCashStaff, async (req, res) => {
 })
 
 // POST /admin/day-close/exchange — notes taken out and the same amount in coins put in (no money moves; only the box's count follows).
-router.post('/day-close/exchange', requireCashStaff, async (req, res) => {
+router.post('/day-close/exchange', requirePerm('cash.manage'), async (req, res) => {
   const { createCashExchange } = await import('../services/dayClose.js')
   const { status, body } = await createCashExchange(req, req.body || {})
   if (status === 200) logAction(req, 'dayclose.exchange', 'DayClose', body._id, { notesOut: req.body?.notesOut, coinsIn: req.body?.coinsIn })
@@ -1695,7 +1735,7 @@ router.post('/day-close/exchange', requireCashStaff, async (req, res) => {
 })
 
 // POST /admin/hopper/restore — the same coins go back into the hopper (money unchanged): only the count is written down.
-router.post('/hopper/restore', requireCashStaff, async (req, res) => {
+router.post('/hopper/restore', requirePerm('cash.manage'), async (req, res) => {
   const { restoreHopper } = await import('../services/hopperRefill.js')
   const { status, body } = await restoreHopper(req, req.body || {})
   if (status === 200) logAction(req, 'hopper.restore', 'Peripheral', null, { coins: req.body?.coins, total: body.restored?.total })
@@ -1705,7 +1745,7 @@ router.post('/hopper/restore', requireCashStaff, async (req, res) => {
 // POST /admin/hopper/empty — pay out everything the hopper holds (coins drop into the tray: a container must be under it).
 // On the shop PC it runs right here; on the central server, which has no hardware, it is queued for the shop (picked up within
 // ~5 s, see services/remoteCommands.js) and the page follows it through GET /admin/commands/:id.
-router.post('/hopper/empty', requireCashStaff, async (req, res) => {
+router.post('/hopper/empty', requirePerm('cash.manage'), async (req, res) => {
   if (req.body?.confirm !== true) return res.status(400).json({ error: 'Confirme o esvaziamento' })
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
@@ -1724,7 +1764,7 @@ router.post('/hopper/empty', requireCashStaff, async (req, res) => {
 
 // POST /admin/cards/gift — a card for a customer, for free; credit default 0. On the shop PC it runs here; on the central server it is
 // queued for the shop (like Iniciar), which ejects the card: present it at the reader to activate it.
-router.post('/cards/gift', requireAdmin, async (req, res) => {
+router.post('/cards/gift', requirePerm('cards.edit'), async (req, res) => {
   const credit = Number(req.body?.credit ?? 0)
   const info = { credit, customerName: req.body?.customerName, customerEmail: req.body?.customerEmail, customerPhone: req.body?.customerPhone, customerContribuinte: req.body?.customerContribuinte, by: `admin ${req.userModel?.username || ''}`.trim() }
   const { default: coinMachine } = await import('../services/coinMachine.js')
@@ -1748,7 +1788,7 @@ router.post('/cards/gift', requireAdmin, async (req, res) => {
 
 // POST /admin/hardware/reinit — put the readers (notes, coins, hopper, cards) back in order without restarting the PC. On the shop PC it
 // runs here; on the central server it is queued for the shop.
-router.post('/hardware/reinit', requireAdmin, async (req, res) => {
+router.post('/hardware/reinit', requirePerm('settings'), async (req, res) => {
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
     try {
@@ -1767,14 +1807,14 @@ router.post('/hardware/reinit', requireAdmin, async (req, res) => {
 })
 
 // GET /admin/hardware/health — is the controller answering? (only meaningful on the shop PC)
-router.get('/hardware/health', requireAdmin, async (req, res) => {
+router.get('/hardware/health', requirePerm('settings'), async (req, res) => {
   const { default: coinMachine } = await import('../services/coinMachine.js')
   res.json(coinMachine.running ? coinMachine.controllerHealth() : { running: false })
 })
 
 // POST /admin/hardware/reset-link — ask the bridge for a brand-new session with the controller (when it stops answering). Not blocked by a
 // customer: it only reconnects, nothing is sent to the machines. On the central server it is queued for the shop.
-router.post('/hardware/reset-link', requireAdmin, async (req, res) => {
+router.post('/hardware/reset-link', requirePerm('settings'), async (req, res) => {
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
     try {
@@ -1794,7 +1834,7 @@ router.post('/hardware/reset-link', requireAdmin, async (req, res) => {
 
 // POST /admin/credit/keep — the cash inserted and not spent STAYS in the machine (not paid back, not kept as credit). Only when the operator
 // presses it; everything else refunds as usual. On the central server it is queued for the shop.
-router.post('/credit/keep', requireAdmin, async (req, res) => {
+router.post('/credit/keep', requirePerm('transactions.refund'), async (req, res) => {
   if (req.body?.confirm !== true) return res.status(400).json({ error: 'Confirme' })
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
@@ -1815,7 +1855,7 @@ router.post('/credit/keep', requireAdmin, async (req, res) => {
 
 // POST /admin/cards/blank-reader — wipe the card that is in the reader (name, tax id, balance) and forget it. On the shop PC it runs
 // here; on the central server it is queued for the shop, like Esvaziar hopper. EXPERIMENTAL: see Middleware.blankCardViaGateway.
-router.post('/cards/blank-reader', requireAdmin, async (req, res) => {
+router.post('/cards/blank-reader', requirePerm('cards.edit'), async (req, res) => {
   if (req.body?.confirm !== true) return res.status(400).json({ error: 'Confirme' })
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
@@ -1836,7 +1876,7 @@ router.post('/cards/blank-reader', requireAdmin, async (req, res) => {
 
 // POST /admin/staff-cards/write — write a MASTER card: a blank card in the reader gets a code of its own, returned here so the admin can add it
 // to the list. On the shop PC it runs here (up to 45 s waiting for the card); on the central server it is queued for the shop.
-router.post('/staff-cards/write', requireAdmin, async (req, res) => {
+router.post('/staff-cards/write', requirePerm('settings'), async (req, res) => {
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
     try {
@@ -1855,7 +1895,7 @@ router.post('/staff-cards/write', requireAdmin, async (req, res) => {
 })
 
 // POST /admin/staff-cards/blank { code } — wipe a master card in the reader back to a blank card (only that card; nothing else is wiped).
-router.post('/staff-cards/blank', requireAdmin, async (req, res) => {
+router.post('/staff-cards/blank', requirePerm('settings'), async (req, res) => {
   const code = String(req.body?.code || '').trim()
   if (!code) return res.status(400).json({ error: 'Falta o número do cartão' })
   const { default: coinMachine } = await import('../services/coinMachine.js')
@@ -1876,7 +1916,7 @@ router.post('/staff-cards/blank', requireAdmin, async (req, res) => {
 })
 
 // GET /admin/commands/:id — state and result of a command queued for the shop.
-router.get('/commands/:id', requireCashStaff, async (req, res) => {
+router.get('/commands/:id', requirePerm('cash.manage', 'operations', 'settings', 'cards.edit', 'transactions.refund'), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid id' })
   const c = await withTenant(SyncCommand, req).findById(req.params.id).lean()
   if (!c) return res.status(404).json({ error: 'Command not found' })
@@ -1885,7 +1925,7 @@ router.get('/commands/:id', requireCashStaff, async (req, res) => {
 
 // POST /admin/day-close/adjust-float — add cash straight to the float (e.g.
 // seeding a starting till), without it counting as bankable sales money.
-router.post('/day-close/adjust-float', requireCashStaff, async (req, res) => {
+router.post('/day-close/adjust-float', requirePerm('cash.manage'), async (req, res) => {
   const { createFloatAdjustment } = await import('../services/dayClose.js')
   const { status, body } = await createFloatAdjustment(req, req.body)
   if (status === 200) logAction(req, 'daycose.float_adjustment', 'DayClose', body._id, { amount: req.body?.amount })
@@ -1893,7 +1933,7 @@ router.post('/day-close/adjust-float', requireCashStaff, async (req, res) => {
 })
 
 // POST /admin/day-close/payout-coins — the coins of the bank deposit come out of the hopper like change (see payOutBankCoins).
-router.post('/day-close/payout-coins', requireCashStaff, async (req, res) => {
+router.post('/day-close/payout-coins', requirePerm('cash.manage'), async (req, res) => {
   const { payOutBankCoins } = await import('../services/dayClose.js')
   const { status, body } = await payOutBankCoins(req, req.body?.amount)
   logAction(req, 'dayclose.bank_payout', 'Peripheral', null, { requested: req.body?.amount, status, dispensed: body?.dispensed ?? null, error: body?.error || null })
@@ -1901,7 +1941,7 @@ router.post('/day-close/payout-coins', requireCashStaff, async (req, res) => {
 })
 
 // POST /admin/day-close/withdraw — cash taken out of the machine between closes (see createCashWithdrawal).
-router.post('/day-close/withdraw', requireCashStaff, async (req, res) => {
+router.post('/day-close/withdraw', requirePerm('cash.manage'), async (req, res) => {
   const { createCashWithdrawal } = await import('../services/dayClose.js')
   const { status, body } = await createCashWithdrawal(req, req.body || {})
   if (status === 200) logAction(req, 'dayclose.withdrawal', 'DayClose', body._id, { amount: body.metadata?.withdrawalAmount })
@@ -1909,21 +1949,21 @@ router.post('/day-close/withdraw', requireCashStaff, async (req, res) => {
 })
 
 // POST /admin/day-close/preview-report — the report of the close being filled in (nothing is saved or sent).
-router.post('/day-close/preview-report', requireCashStaff, async (req, res) => {
+router.post('/day-close/preview-report', requirePerm('cash.manage'), async (req, res) => {
   const { previewDraftDayCloseReport } = await import('../services/dayClose.js')
   const { status, body } = await previewDraftDayCloseReport(req, req.body || {})
   res.status(status).json(body)
 })
 
 // GET /admin/day-close/:id/report — the report of one close as a page (the same as the e-mail), to look at without sending it.
-router.get('/day-close/:id/report', requireCashRead, async (req, res) => {
+router.get('/day-close/:id/report', requirePerm('cash.view'), async (req, res) => {
   const { previewDayCloseReport } = await import('../services/dayClose.js')
   const { status, body } = await previewDayCloseReport(req, req.params.id)
   res.status(status).json(body)
 })
 
 // POST /admin/day-close/:id/email — email a Z-report summary of one close.
-router.post('/day-close/:id/email', requireCashRead, async (req, res) => {
+router.post('/day-close/:id/email', requirePerm('cash.view'), async (req, res) => {
   const { emailDayCloseReceipt } = await import('../services/dayClose.js')
   const { status, body } = await emailDayCloseReceipt(req, req.params.id, req.body?.email)
   res.status(status).json(body)
@@ -1937,7 +1977,7 @@ router.post('/day-close/:id/email', requireCashRead, async (req, res) => {
  * GET /admin/analytics/revenue
  * Returns revenue data aggregated by day for the last 30 days
  */
-router.get('/analytics/revenue', requireStaffRead, async (req, res) => {
+router.get('/analytics/revenue', requirePerm('overview'), async (req, res) => {
   const SaleT = withTenant(Sale, req)
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
@@ -1966,7 +2006,7 @@ router.get('/analytics/revenue', requireStaffRead, async (req, res) => {
 })
 
 // GET /admin/analytics/revenue.csv — same 30-day aggregate, as a download.
-router.get('/analytics/revenue.csv', requireStaffRead, async (req, res) => {
+router.get('/analytics/revenue.csv', requirePerm('overview'), async (req, res) => {
   const thirtyDaysAgo = new Date()
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30)
   const { shopRange, createdAtMatch } = await import('../services/shopRange.js')
@@ -1997,7 +2037,7 @@ router.get('/analytics/revenue.csv', requireStaffRead, async (req, res) => {
  * Returns usage stats per machine
  */
 // The owner's numbers (services/insights.js): cards' money, week/month against the one before, ticket, occupancy, wash/dry, customers, hours.
-router.get('/analytics/insights', requireStaffRead, async (req, res) => {
+router.get('/analytics/insights', requirePerm('overview'), async (req, res) => {
   const days = Math.min(90, Math.max(7, Number(req.query.days) || 30))
   const { computeInsights } = await import('../services/insights.js')
   const { shopRange } = await import('../services/shopRange.js')
@@ -2007,7 +2047,7 @@ router.get('/analytics/insights', requireStaffRead, async (req, res) => {
 
 // When the shop works: payments by part of the day and by day of the week, in the shop's own time (Lisbon). Morning 06-12, afternoon
 // 12-18, night 18-06. ?month=YYYY-MM limits it to a month. Payments for machines only (not refunded, not the staff's own starts).
-router.get('/analytics/rhythm', requireStaffRead, async (req, res) => {
+router.get('/analytics/rhythm', requirePerm('overview'), async (req, res) => {
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(req.query.month || '')) ? String(req.query.month) : null
   const tz = 'Europe/Lisbon'
   const { shopRange, createdAtMatch } = await import('../services/shopRange.js')
@@ -2040,7 +2080,7 @@ router.get('/analytics/rhythm', requireStaffRead, async (req, res) => {
 const monthMatches = (d, month) => new Date(d).toLocaleString('sv-SE', { timeZone: 'Europe/Lisbon' }).slice(0, 7) === month
 
 // The months (the shop's own, Lisbon) that have machine payments, newest first: for the month picker of the usage table.
-router.get('/analytics/machines/months', requireStaffRead, async (req, res) => {
+router.get('/analytics/machines/months', requirePerm('overview'), async (req, res) => {
   const rows = await withTenant(Sale, req).aggregate([
     { $match: { tenantId: new mongoose.Types.ObjectId(req.tenantId), machineId: { $ne: null }, type: 'payment', status: { $ne: 'refunded' } } },
     { $group: { _id: { $dateToString: { format: '%Y-%m', date: '$createdAt', timezone: 'Europe/Lisbon' } } } },
@@ -2050,7 +2090,7 @@ router.get('/analytics/machines/months', requireStaffRead, async (req, res) => {
 })
 
 // ?month=YYYY-MM limits it to that month (the shop's own calendar); without it, the whole history.
-router.get('/analytics/machines', requireStaffRead, async (req, res) => {
+router.get('/analytics/machines', requirePerm('overview'), async (req, res) => {
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(String(req.query.month || '')) ? String(req.query.month) : null
   const { shopRange, createdAtMatch } = await import('../services/shopRange.js')
   const range = shopRange(req.query) // ?from=&to=&all=1 wins over ?month=
@@ -2102,7 +2142,7 @@ router.get('/analytics/machines', requireStaffRead, async (req, res) => {
  * GET /admin/kiosks/health
  * Returns status of all registered kiosks (online, last sync, errors)
  */
-router.get('/kiosks/health', requireStaffRead, async (req, res) => {
+router.get('/kiosks/health', requirePerm('overview'), async (req, res) => {
   const UserT = withTenant(User, req)
   const kiosks = await UserT.find({ role: 'KIOSK' }).select('username apiKey lastSeen').lean()
   const wsClients = listClients()
@@ -2125,7 +2165,7 @@ router.get('/kiosks/health', requireStaffRead, async (req, res) => {
  * POST /admin/kiosks/:id/command
  * Sends a remote maintenance command to a kiosk
  */
-router.post('/kiosks/:id/command', requireAdmin, async (req, res) => {
+router.post('/kiosks/:id/command', requirePerm('settings'), async (req, res) => {
   const { type, payload } = req.body
   if (!['reboot', 'update_config', 'upload_logs', 'screenshot', 'clear_queue', 'sync_now'].includes(type)) {
     return res.status(400).json({ error: 'Invalid command type' })
@@ -2157,7 +2197,7 @@ router.post('/kiosks/:id/command', requireAdmin, async (req, res) => {
 // =====================
 
 // GET /admin/audit-log — recent admin actions, newest first.
-router.get('/audit-log', requireAdmin, async (req, res) => {
+router.get('/audit-log', requirePerm('audit'), async (req, res) => {
   const action = strParam(req.query.action)
   const AuditLogT = withTenant(AuditLog, req)
   const query = action ? { action } : {}
@@ -2172,14 +2212,14 @@ router.get('/audit-log', requireAdmin, async (req, res) => {
 // GET /admin/whatsapp/status — connection state + a QR to scan while pairing.
 // Starts the tenant's connection (if `whatsapp.enabled`) as a side effect —
 // this is the endpoint the settings-page toggle polls while pairing.
-router.get('/whatsapp/status', requireAdmin, async (req, res) => {
+router.get('/whatsapp/status', requirePerm('settings'), async (req, res) => {
   const { getStatus } = await import('../services/whatsapp.js')
   res.json(await getStatus(req.tenantId))
 })
 
 // POST /admin/whatsapp/disconnect — logs out and clears local auth state so
 // the operator can re-pair a different number.
-router.post('/whatsapp/disconnect', requireAdmin, async (req, res) => {
+router.post('/whatsapp/disconnect', requirePerm('settings'), async (req, res) => {
   const { disconnect } = await import('../services/whatsapp.js')
   await disconnect(req.tenantId)
   logAction(req, 'whatsapp.disconnect', 'Tenant', req.tenantId)
@@ -2195,14 +2235,14 @@ async function getUplink() {
   return coinMachine.uplink || null
 }
 
-router.get('/sync/status', requireAdmin, async (req, res) => {
+router.get('/sync/status', requirePerm('settings'), async (req, res) => {
   const uplink = await getUplink()
   if (!uplink) return res.json({ enabled: false, pending: 0, dead: 0, online: null })
   res.json(await uplink.status())
 })
 
 // Send everything due right now (instead of waiting for the next 30 s tick).
-router.post('/sync/flush', requireAdmin, async (req, res) => {
+router.post('/sync/flush', requirePerm('settings'), async (req, res) => {
   const uplink = await getUplink()
   if (!uplink || !uplink.enabled) return res.status(409).json({ error: 'Central sync is not configured' })
   uplink.nextTryAt = 0
@@ -2210,7 +2250,7 @@ router.post('/sync/flush', requireAdmin, async (req, res) => {
 })
 
 // Records the server rejected ten times: try them again (after fixing the cause).
-router.post('/sync/retry-dead', requireAdmin, async (req, res) => {
+router.post('/sync/retry-dead', requirePerm('settings'), async (req, res) => {
   const uplink = await getUplink()
   if (!uplink || !uplink.enabled) return res.status(409).json({ error: 'Central sync is not configured' })
   res.json(await uplink.retryDead())
