@@ -115,7 +115,7 @@ export default function InvoicingTab() {
               <Field id="series" label="Série" {...field} />
               <Field id="itemCode" label="Código do artigo" {...field} />
             </div>
-            <Toggle label="Comunicar à AT" checked={!!form.atCommunicate} onChange={(v) => set('atCommunicate', v)} />
+            <Toggle label="Comunicar à AT (Autoridade Tributária)" checked={!!form.atCommunicate} onChange={(v) => set('atCommunicate', v)} />
             {form.atCommunicate && (
               <>
                 <Field id="atUsername" label="Utilizador AT" {...field} />
