@@ -49,6 +49,7 @@ import RequireAdmin from './components/RequireAdmin'
 import { BrandingProvider } from './context/BrandingContext'
 import { KioskLockProvider } from './context/KioskLockContext'
 import StaffMenu from './components/StaffMenu'
+import { homePath } from '@/lib/permissions'
 import KioskLockOverlay from './components/KioskLockOverlay'
 import ShutdownOverlay from './components/ShutdownOverlay'
 import { TenantProvider } from './context/TenantContext'
@@ -87,6 +88,12 @@ function friendlyPayError(err, raw, tr) {
   if (err?.body?.code === 'card-not-in-reader') return tr('payCardNotInReader')
   if (/card not found/i.test(s)) return tr('payCardUnknown')
   return s
+}
+
+// The first dashboard page this user may open.
+function AdminHome() {
+  const { can } = useAuth()
+  return <Navigate to={homePath(can)} replace />
 }
 
 export default function App() {
@@ -734,27 +741,27 @@ function AppInner() {
               backend's requireAdmin/requireStaffRead/requireTechnician guards
               are the real enforcement — this is just so the wrong role lands
               on an explicit "not allowed" redirect instead of a broken page. */}
-          <Route path="/admin" element={<RequireAdmin roles={['ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR']}><AdminDashboard /></RequireAdmin>}>
-            <Route index element={<Navigate to="overview" replace />} />
+          <Route path="/admin" element={<RequireAdmin><AdminDashboard /></RequireAdmin>}>
+            <Route index element={<AdminHome />} />
             {/* Backwards-compat: support legacy /admin/dashboard URLs */}
-            <Route path="dashboard" element={<Navigate to="overview" replace />} />
-            <Route path="overview" element={<AdminOverview />} />
-            <Route path="users" element={<RequireAdmin><AdminUsers /></RequireAdmin>} />
+            <Route path="dashboard" element={<AdminHome />} />
+            <Route path="overview" element={<RequireAdmin perm="overview"><AdminOverview /></RequireAdmin>} />
+            <Route path="users" element={<RequireAdmin perm="users"><AdminUsers /></RequireAdmin>} />
             <Route path="tenants" element={<RequireAdmin roles={['SUPERADMIN']}><AdminTenants /></RequireAdmin>} />
-            <Route path="machines" element={<AdminMachines />} />
-            <Route path="maintenance" element={<RequireAdmin roles={['ADMIN', 'SUPERADMIN', 'TECHNICIAN']}><AdminMaintenance /></RequireAdmin>} />
-            <Route path="interfaces" element={<RequireAdmin><AdminInterfaces /></RequireAdmin>} />
-            <Route path="peripherals" element={<RequireAdmin><AdminPeripherals /></RequireAdmin>} />
-            <Route path="prices" element={<RequireAdmin><AdminPrices /></RequireAdmin>} />
-            <Route path="coupons" element={<RequireAdmin><AdminCoupons /></RequireAdmin>} />
-            <Route path="cards" element={<AdminCards />} />
-            <Route path="transactions" element={<AdminTransactions />} />
-            <Route path="day-close" element={<AdminDayClose />} />
-            <Route path="operations" element={<RequireAdmin roles={['ADMIN', 'SUPERADMIN', 'OPERATOR']}><AdminOperations /></RequireAdmin>} />
-            <Route path="settings" element={<RequireAdmin><AdminSettings key="system" scope="system" /></RequireAdmin>} />
+            <Route path="machines" element={<RequireAdmin perm="machines.view"><AdminMachines /></RequireAdmin>} />
+            <Route path="maintenance" element={<RequireAdmin perm="maintenance"><AdminMaintenance /></RequireAdmin>} />
+            <Route path="interfaces" element={<RequireAdmin perm="settings"><AdminInterfaces /></RequireAdmin>} />
+            <Route path="peripherals" element={<RequireAdmin perm="settings"><AdminPeripherals /></RequireAdmin>} />
+            <Route path="prices" element={<RequireAdmin perm="prices"><AdminPrices /></RequireAdmin>} />
+            <Route path="coupons" element={<RequireAdmin perm="coupons"><AdminCoupons /></RequireAdmin>} />
+            <Route path="cards" element={<RequireAdmin perm="cards.view"><AdminCards /></RequireAdmin>} />
+            <Route path="transactions" element={<RequireAdmin perm="transactions.view"><AdminTransactions /></RequireAdmin>} />
+            <Route path="day-close" element={<RequireAdmin perm="cash.view"><AdminDayClose /></RequireAdmin>} />
+            <Route path="operations" element={<RequireAdmin perm="operations"><AdminOperations /></RequireAdmin>} />
+            <Route path="settings" element={<RequireAdmin perm="settings"><AdminSettings key="system" scope="system" /></RequireAdmin>} />
             <Route path="campaigns" element={<Navigate to="/admin/coupons" replace />} />
-            <Route path="website" element={<RequireAdmin><AdminSettings key="website" scope="website" /></RequireAdmin>} />
-            <Route path="audit-log" element={<RequireAdmin><AdminAuditLog /></RequireAdmin>} />
+            <Route path="website" element={<RequireAdmin perm="website"><AdminSettings key="website" scope="website" /></RequireAdmin>} />
+            <Route path="audit-log" element={<RequireAdmin perm="audit"><AdminAuditLog /></RequireAdmin>} />
             <Route path="profile" element={<AdminProfile />} />
           </Route>
           <Route path="/" element={<Navigate to={isPublicSite ? '/admin/login' : '/pos'} replace />} />

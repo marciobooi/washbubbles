@@ -219,9 +219,9 @@ function MachineForm({
 
 export default function AdminMachines() {
   const navigate = useNavigate()
-  const { role } = useAuth()
-  const canEdit = role === 'ADMIN' || role === 'SUPERADMIN'
-  const canService = canEdit || role === 'TECHNICIAN'
+  const { can } = useAuth()
+  const canEdit = can('machines.edit')
+  const canService = can('maintenance')
   const [servicingId, setServicingId] = useState(null)
   const [machines, setMachines] = useState([])
   const [interfaces, setInterfaces] = useState([])

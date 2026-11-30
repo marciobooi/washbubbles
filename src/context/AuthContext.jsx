@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
+import api from '../services/api'
 
 const AuthContext = createContext()
 
@@ -26,6 +27,21 @@ export function AuthProvider({ children }) {
   const startExpired = isExpired(stored)
   const [token, setToken] = useState(() => (startExpired ? null : stored || null))
   const [role, setRole] = useState(() => (startExpired ? null : localStorage.getItem('ws_role') || null))
+  // What this user may see and do (null = not known yet). Admins may do everything.
+  const [permissions, setPermissions] = useState(() => { try { return startExpired ? null : JSON.parse(localStorage.getItem('ws_perms') || 'null') } catch { return null } })
+  useEffect(() => {
+    try { if (permissions) localStorage.setItem('ws_perms', JSON.stringify(permissions)); else localStorage.removeItem('ws_perms') } catch { /* optional */ }
+  }, [permissions])
+  // An open session is refreshed when the admin is loaded: an admin may have changed what this user may do.
+  useEffect(() => {
+    if (!token || !inAdmin()) return undefined
+    let live = true
+    api.getMe().then((me) => { if (live && me) { setRole(me.role); setPermissions(me.permissions || []) } }).catch(() => { if (live) setPermissions((p) => p || []) })
+    return () => { live = false }
+  }, [token])
+  const isFullAdmin = role === 'ADMIN' || role === 'SUPERADMIN'
+  const can = (...anyOf) => isFullAdmin || anyOf.some((p) => (permissions || []).includes(p))
+
   // The shop the logged-in user belongs to ({ id, name, slug }), from the login answer.
   const [tenant, setTenant] = useState(() => { try { return startExpired ? null : JSON.parse(localStorage.getItem('ws_home_tenant') || 'null') } catch { return null } })
 
@@ -72,6 +88,7 @@ export function AuthProvider({ children }) {
     if (!inAdmin()) return
     setToken(null)
     setRole(null)
+    setPermissions(null)
     try { sessionStorage.setItem('ws_expired', '1') } catch { /* private mode: the page just redirects */ }
     if (window.location.pathname !== '/admin/login') window.location.replace('/admin/login')
   }
@@ -84,11 +101,12 @@ export function AuthProvider({ children }) {
     return () => { window.removeEventListener('auth:expired', onUnauthorized); if (timer) clearTimeout(timer) }
   }, [token])
 
-  const login = ({ token, role, tenant: shop }) => {
+  const login = ({ token, role, tenant: shop, permissions: perms }) => {
     // Every login starts in the user's OWN shop (a superadmin's "act as" choice is not carried over).
     try { localStorage.removeItem('ws_tenant'); if (shop) localStorage.setItem('ws_home_tenant', JSON.stringify(shop)); else localStorage.removeItem('ws_home_tenant') } catch { /* optional */ }
     window.dispatchEvent(new CustomEvent('ws:tenant-reset'))
     setTenant(shop || null)
+    if (perms) setPermissions(perms)
     setToken(token)
     setRole(role)
   }
@@ -96,12 +114,13 @@ export function AuthProvider({ children }) {
     try { localStorage.removeItem('ws_tenant'); localStorage.removeItem('ws_home_tenant') } catch { /* optional */ }
     window.dispatchEvent(new CustomEvent('ws:tenant-reset'))
     setTenant(null)
+    setPermissions(null)
     setToken(null)
     setRole(null)
   }
 
   return (
-    <AuthContext.Provider value={{ token, role, tenant, username: token ? tokenUsername(token) : '', login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ token, role, tenant, permissions, can, isFullAdmin, username: token ? tokenUsername(token) : '', login, logout }}>{children}</AuthContext.Provider>
   )
 }
 

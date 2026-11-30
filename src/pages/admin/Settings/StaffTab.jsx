@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { CARD_PERMISSIONS, CARD_ROLES } from '@/lib/permissions'
 import api from '@/services/api'
 import { toast } from '@/components/ui/Toast'
 import { Input } from '@/components/ui/input'
@@ -42,6 +43,8 @@ export default function StaffTab() {
       toast({ title: 'Erro ao guardar', variant: 'destructive' })
     } finally { setSavingCards(false) }
   }
+  // permissions null = the card does everything
+  const setCardAccess = (code, role, permissions) => saveCards({ ...cards, cards: cards.cards.map((c) => (c.code !== code ? c : { code: c.code, label: c.label, ...(permissions ? { role, permissions } : {}) })) }, 'Acesso do cartão guardado')
   const [writing, setWriting] = useState(false)
   // a command asked of the shop PC through the central server: wait for its answer (the card has 45 s to be put in)
   async function waitForShop(r) {
@@ -252,7 +255,7 @@ export default function StaffTab() {
           {cards.cards.length > 0 && (
             <ul className="divide-y rounded-lg border">
               {cards.cards.map((c) => (
-                <li key={c.code} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
+                <li key={c.code} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
                   <div className="min-w-0"><span className="font-mono">{c.code}</span>{c.label && <span className="ml-2 text-muted-foreground">{c.label}</span>}</div>
                   <Button type="button" size="sm" variant="ghost" disabled={savingCards || writing} onClick={() => eraseCard(c)} title="Apagar o cartão (fica em branco) e tirar da lista" aria-label={`Apagar o cartão ${c.code}`}>
                     <Eraser className="h-4 w-4" />
@@ -261,6 +264,21 @@ export default function StaffTab() {
                     onClick={() => { if (window.confirm(`Remover o cartão ${c.code}? Deixa de abrir a área de staff.`)) saveCards({ ...cards, cards: cards.cards.filter((x) => x.code !== c.code) }, 'Cartão-mestre removido') }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
+                  <div className="basis-full flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <label className="flex items-center gap-2">Role
+                      <select className="rounded-lg border px-2 py-1" disabled={savingCards} value={c.permissions ? (c.role || 'CUSTOM') : 'ADMIN'}
+                        onChange={(e) => setCardAccess(c.code, e.target.value, CARD_ROLES[e.target.value][1] === null ? null : e.target.value === 'CUSTOM' ? (c.permissions || CARD_PERMISSIONS.map(([p]) => p)) : CARD_ROLES[e.target.value][1])}>
+                        {Object.entries(CARD_ROLES).map(([v, [label]]) => <option key={v} value={v}>{label}</option>)}
+                      </select>
+                    </label>
+                    {CARD_PERMISSIONS.map(([p, label]) => (
+                      <label key={p} className="flex items-center gap-1.5">
+                        <input type="checkbox" disabled={savingCards} checked={!c.permissions || c.permissions.includes(p)}
+                          onChange={() => { const now = c.permissions || CARD_PERMISSIONS.map(([x]) => x); setCardAccess(c.code, 'CUSTOM', now.includes(p) ? now.filter((x) => x !== p) : [...now, p]) }} />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
                 </li>
               ))}
             </ul>

@@ -193,6 +193,10 @@ export function createApi(config) {
     return request('/auth/login', { method: 'POST', json: payload, expect: 'json' });
   }
 
+  function getMe() {
+    return request('/auth/me', { method: 'GET', expect: 'json' });
+  }
+
   function changePassword(payload) {
     return request('/auth/change-password', { method: 'POST', json: payload, expect: 'json' });
   }
@@ -728,6 +732,7 @@ export function createApi(config) {
   return {
     request,
     login,
+    getMe,
     changePassword,
 
     // Machines

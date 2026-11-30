@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react'
 import LoginForm from '@/components/LoginForm'
+import { homePath } from '@/lib/permissions'
 import { useAuth } from '@/context/AuthContext'
 import { useTenant } from '@/context/TenantContext'
 import { useNavigate } from 'react-router-dom'
@@ -7,7 +8,7 @@ import LoginCarousel from '@/components/LoginCarousel'
 import { Card, CardContent } from '@/components/ui/card'
 
 export default function Admin() {
-  const { role } = useAuth()
+  const { role, permissions, can } = useAuth()
   const { tenantId, tenants } = useTenant()
   const tenant = (tenants || []).find(t => t._id === tenantId) || null
   const navigate = useNavigate()
@@ -15,8 +16,8 @@ export default function Admin() {
   useEffect(() => {
     // the superadmin lands on the list of shops (and enters one from there); everybody else on their own shop's operations
     if (role === 'SUPERADMIN') navigate('/admin/tenants')
-    else if (role === 'ADMIN' || role === 'OPERATOR') navigate('/admin/operations')
-  }, [role, navigate])
+    else if (role === 'ADMIN' || (role && role !== 'KIOSK' && role !== 'USER' && permissions)) navigate(homePath(can))
+  }, [role, permissions, navigate])
 
   return (
     <div className="items-center justify-center md:flex min-h-screen bg-[#f5f2ec]">

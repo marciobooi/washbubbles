@@ -169,8 +169,8 @@ function MachineTile({ m, onStart, onStop, onImpulse, onSetFault, onSetRepaired,
 
 export default function AdminOperations() {
   // An OPERATOR (shop assistant) only gets Iniciar / Parar: the service-state buttons (Avariar, Offline, ...) are for the admin.
-  const { role } = useAuth()
-  const isOperator = role === 'OPERATOR'
+  const { can } = useAuth()
+  const isOperator = !can('machines.edit')
   const [machines, setMachines] = React.useState([])
   const [loading, setLoading] = React.useState(false)
   // Is the shop talking to this server? null = unknown (e.g. this IS the shop PC: nothing to report).

@@ -37,6 +37,8 @@ export default function StaffMenu() {
   const [checking, setChecking] = useState(false)
   const [verifiedPin, setVerifiedPin] = useState(null) // held only long enough to submit the close it authorised
   const [showChooser, setShowChooser] = useState(false)
+  const [cardPerms, setCardPerms] = useState(null) // what the master card in use may do; null = the PIN, which does everything
+  const allow = (p) => !cardPerms || cardPerms.includes(p)
   const [showDayClose, setShowDayClose] = useState(false)
   const [showGift, setShowGift] = useState(false)
   const [showMachines, setShowMachines] = useState(false)
@@ -91,6 +93,7 @@ export default function StaffMenu() {
     setPinError(null)
     try {
       await api.verifyAdminPin(pin, { apiKey: getKioskApiKey() })
+      setCardPerms(null)
       setVerifiedPin(pin)
       setShowPinPrompt(false)
       setShowChooser(true)
@@ -107,6 +110,7 @@ export default function StaffMenu() {
   useEffect(() => subscribe((m) => {
     if (m?.type !== 'staff:card_unlock' || !m.payload?.token) return
     setVerifiedPin(`card:${m.payload.token}`)
+    setCardPerms(Array.isArray(m.payload.permissions) ? m.payload.permissions : null)
     setShowPinPrompt(false); setPin(''); setPinError(null)
     setShowChooser(true)
   }), [])
@@ -188,6 +192,7 @@ export default function StaffMenu() {
       {showChooser && (
         <Modal open={showChooser} onClose={closeAll} title="Área de Staff">
           <div className="space-y-3">
+            {allow('cash') && (
             <button
               onClick={() => { setShowChooser(false); setShowDayClose(true) }}
               className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-teal-400 hover:bg-teal-50 px-4 py-4 text-left transition"
@@ -198,7 +203,9 @@ export default function StaffMenu() {
                 <div className="text-xs text-neutral-500">Contar dinheiro e reconciliar a sessão</div>
               </div>
             </button>
+            )}
 
+            {allow('machines') && (
             <button
               onClick={() => { setShowChooser(false); setShowMachines(true) }}
               className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-teal-400 hover:bg-teal-50 px-4 py-4 text-left transition"
@@ -209,7 +216,9 @@ export default function StaffMenu() {
                 <div className="text-xs text-neutral-500">Iniciar ou libertar uma máquina sem pagamento</div>
               </div>
             </button>
+            )}
 
+            {allow('gift') && (
             <button
               onClick={() => { setShowChooser(false); setGiftResult(null); setShowGift(true) }}
               className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-teal-400 hover:bg-teal-50 px-4 py-4 text-left transition"
@@ -220,7 +229,9 @@ export default function StaffMenu() {
                 <div className="text-xs text-neutral-500">Cartão grátis para um cliente (crédito 0 € por defeito)</div>
               </div>
             </button>
+            )}
 
+            {allow('key') && (
             <button
               onClick={() => { setShowChooser(false); setKeyResult(null); setKeyText(''); setShowKey(true) }}
               className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-teal-400 hover:bg-teal-50 px-4 py-4 text-left transition"
@@ -231,7 +242,9 @@ export default function StaffMenu() {
                 <div className="text-xs text-neutral-500">Introduzir a chave nova de ligação ao servidor</div>
               </div>
             </button>
+            )}
 
+            {allow('reader') && (
             <button
               onClick={resetLink}
               disabled={linkBusy}
@@ -243,9 +256,10 @@ export default function StaffMenu() {
                 <div className="text-xs text-neutral-500">Se as máquinas não arrancam: pede uma nova ligação ao controlador</div>
               </div>
             </button>
+            )}
             {linkResult && <div className={`text-sm ${linkResult.ok ? 'text-teal-700' : 'text-red-600'} font-semibold`}>{linkResult.text}</div>}
 
-            {lockFeatureEnabled && (
+            {lockFeatureEnabled && allow('maintenance') && (
               <button
                 onClick={() => { lock('maintenance'); closeAll() }}
                 className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-neutral-400 hover:bg-neutral-50 px-4 py-4 text-left transition"

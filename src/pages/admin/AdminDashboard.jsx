@@ -6,7 +6,7 @@ import { LogOut, Bell, Sun, Moon, ChevronDown, User, KeyRound } from 'lucide-rea
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip'
 import { useAuth } from '@/context/AuthContext'
 import TenantSwitch, { ActingAsStrip } from '@/components/TenantSwitch'
-import { useNavigate, useLocation, Navigate, Outlet } from 'react-router-dom'
+import { useNavigate, Outlet } from 'react-router-dom'
 
 // Light "alabaster" is the design; dark is a re-mapping of its hard-coded colours (see `.admin-dark` in index.css),
 // switched on by the class on the admin shell below. The choice is remembered per browser.
@@ -54,11 +54,7 @@ export default function AdminDashboard() {
     navigate('/admin/login')
   }
 
-  const roleLabel = role === 'SUPERADMIN' ? 'Superadmin' : role === 'OPERATOR' ? 'Operador' : 'Admin'
-  // An operator sees two pages: Operações (machines) and Fecho de Dia (the till and the hopper); anything else lands on Operações.
-  const here = useLocation()
-  if (role === 'OPERATOR' && !here.pathname.startsWith('/admin/operations') && !here.pathname.startsWith('/admin/day-close') && !here.pathname.startsWith('/admin/profile')) return <Navigate to="/admin/operations" replace />
-
+  const roleLabel = role === 'SUPERADMIN' ? 'Superadmin' : role === 'OPERATOR' ? 'Operador' : role === 'CUSTOM' ? 'Utilizador' : 'Admin'
   return (
     <SidebarProvider>
       <div className={`admin-shell flex min-h-screen w-full bg-[#f5f2ec] text-[#1c2530] ${dark ? 'admin-dark' : ''}`}>

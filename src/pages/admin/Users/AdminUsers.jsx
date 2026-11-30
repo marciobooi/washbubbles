@@ -9,6 +9,7 @@ import { Pencil, Trash2, Plus, Check, X, Lock, KeyRound, Copy } from 'lucide-rea
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import Skeleton from '@/components/ui/Skeleton'
+import { PERMISSION_GROUPS, PRESETS } from '@/lib/permissions'
 import PageHeader from '@/components/PageHeader'
 import { useAuth } from '@/context/AuthContext'
 import { Input } from '@/components/ui/input'
@@ -23,7 +24,8 @@ function UserForm({
   isSaving,
   formData,
   setFormData,
-  myRole
+  myRole,
+  can
 }) {
   const { username, role, password, confirmPassword } = formData
   const roles = [
@@ -33,16 +35,21 @@ function UserForm({
     { value: 'STAFF', label: 'staff (só leitura)' },
     { value: 'TECHNICIAN', label: 'técnico (máquinas/manutenção)' },
     { value: 'OPERATOR', label: 'operador (máquinas, fecho de caixa e hopper)' },
+    { value: 'CUSTOM', label: 'personalizado' },
     ...(myRole === 'SUPERADMIN' ? [{ value: 'SUPERADMIN', label: 'superadmin' }] : []),
   ]
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }))
+    // a new role starts from its own boxes
+    setFormData(prev => ({ ...prev, [field]: value, ...(field === 'role' ? { permissions: PRESETS[value] || [] } : {}) }))
   }
+  const toggle = (p) => setFormData(prev => ({ ...prev, permissions: prev.permissions.includes(p) ? prev.permissions.filter(x => x !== p) : [...prev.permissions, p] }))
 
   return (
     <Modal open={modalOpen} onClose={onClose} title={editing ? 'Editar Utilizador' : 'Novo Utilizador'}>
       <form onSubmit={onSubmit} className="space-y-4">
+        {/* its own row, as tall as the close button, so the button never sits on a field */}
+        <h3 className="m-0 flex h-12 items-center pr-16 text-lg font-semibold">{editing ? 'Editar Utilizador' : 'Novo Utilizador'}</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <Label htmlFor="user-username">Username</Label>
@@ -73,6 +80,23 @@ function UserForm({
 
           <div className="md:col-span-2 text-xs text-muted-foreground">Password mínima: 8 caracteres. Deixe em branco para não alterar.</div>
         </div>
+
+        {(role === 'ADMIN' || role === 'SUPERADMIN') && <p className="text-sm text-muted-foreground border-t pt-4">Acesso total.</p>}
+        {PRESETS[role] && (
+          <div className="border-t pt-4 grid gap-4 sm:grid-cols-2">
+            {PERMISSION_GROUPS.map(([group, items]) => (
+              <fieldset key={group} className="space-y-1.5">
+                <legend className="mb-1 text-sm font-semibold">{group}</legend>
+                {items.map(([p, label]) => (
+                  <label key={p} className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" className="mt-0.5 h-4 w-4" checked={formData.permissions.includes(p)} disabled={!can(p)} onChange={() => toggle(p)} />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
+        )}
 
         <div className="flex justify-end gap-2 pt-4 border-t mt-4">
           <Button variant="outline" type="button" onClick={onClose}>
@@ -130,7 +154,7 @@ function KioskKeyModal({ keyTarget, newKey, rotating, onCloseKeyTarget, onCloseN
 
 export default function AdminUsers() {
   const navigate = useNavigate()
-  const { role: myRole } = useAuth()
+  const { role: myRole, can } = useAuth()
   const [users, setUsers] = useState([])
   const [loading, setLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
@@ -142,6 +166,7 @@ export default function AdminUsers() {
   const [formData, setFormData] = useState({
     username: '',
     role: 'USER',
+    permissions: [],
     password: '',
     confirmPassword: '',
   })
@@ -171,6 +196,7 @@ export default function AdminUsers() {
     setFormData({
       username: '',
       role: 'USER',
+      permissions: [],
       password: '',
       confirmPassword: '',
     })
@@ -182,6 +208,7 @@ export default function AdminUsers() {
     setFormData({
       username: u.username,
       role: (u.role || 'USER').toUpperCase(),
+      permissions: u.permissions || [],
       password: '',
       confirmPassword: '',
     })
@@ -214,6 +241,7 @@ export default function AdminUsers() {
       }
 
       const payload = { username: formData.username, role: formData.role }
+      if (PRESETS[formData.role]) payload.permissions = formData.permissions
       if (formData.password) payload.password = formData.password
 
       if (editing) {
@@ -343,6 +371,7 @@ export default function AdminUsers() {
         formData={formData}
         setFormData={setFormData}
         myRole={myRole}
+        can={can}
       />
     </div>
   )

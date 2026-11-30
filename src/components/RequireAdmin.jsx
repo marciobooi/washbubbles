@@ -2,16 +2,17 @@ import React from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Navigate } from 'react-router-dom'
 import Loading from './ui/loading'
+import { homePath } from '@/lib/permissions'
 
-// `roles` defaults to full-admin-only. Pass e.g. roles={['ADMIN','SUPERADMIN','STAFF']}
-// to also let a read-only or technician role through a specific route — the
-// server-side guard (requireAdmin/requireStaffRead/requireTechnician) is the
-// real enforcement, this is just so the wrong role doesn't land on a blank page.
-export default function RequireAdmin({ children, roles = ['ADMIN', 'SUPERADMIN'] }) {
-  const { role, token } = useAuth()
+const DASHBOARD_ROLES = ['ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN', 'OPERATOR', 'CUSTOM']
 
-  // If an auth token exists but role is not yet determined, show a loading spinner
-  if (token && !role) {
+// `perm` is the permission a page needs (admins have all); `roles` restricts by role instead. The server's requirePerm is
+// the real enforcement, this is just so nobody lands on a page that would not work.
+export default function RequireAdmin({ children, perm, roles = DASHBOARD_ROLES }) {
+  const { role, token, permissions, can, isFullAdmin } = useAuth()
+
+  // Signed in, but the role or the permissions are not known yet.
+  if (token && (!role || (!isFullAdmin && DASHBOARD_ROLES.includes(role) && !permissions))) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loading size="small" />
@@ -19,8 +20,8 @@ export default function RequireAdmin({ children, roles = ['ADMIN', 'SUPERADMIN']
     )
   }
 
-  // No token, or a role not on this route's allow-list.
   if (!roles.includes(role)) return <Navigate to="/admin/login" replace />
+  if (perm && !can(perm)) return <Navigate to={homePath(can)} replace />
 
   return children
 }

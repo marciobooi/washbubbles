@@ -19,26 +19,23 @@ import {
   SidebarRail,
 } from './ui/sidebar'
 
-// base admin navigation. `roles` gates which dashboard roles see the item —
-// omit it for the ADMIN/SUPERADMIN default. This mirrors (but does not
-// replace) the backend's own per-route guards in routes/admin.js; it only
-// keeps the wrong role from seeing a link that would 403 anyway.
+// base admin navigation. `perm` is what the item needs (admins have all); the server enforces it (routes/admin.js).
 const navItems = [
-  { id: 'overview', title: 'Visão Geral', url: '/admin/overview', Icon: LayoutDashboard, roles: ['ADMIN', 'SUPERADMIN', 'STAFF'] },
-  { id: 'operations', title: 'Operações', url: '/admin/operations', Icon: Activity, roles: ['ADMIN', 'SUPERADMIN', 'OPERATOR'] },
-  { id: 'machines', title: 'Máquinas', url: '/admin/machines', Icon: Cpu, roles: ['ADMIN', 'SUPERADMIN', 'STAFF', 'TECHNICIAN'] },
-  { id: 'maintenance', title: 'Manutenção', url: '/admin/maintenance', Icon: Wrench, roles: ['ADMIN', 'SUPERADMIN', 'TECHNICIAN'] },
-  { id: 'interfaces', title: 'Interfaces', url: '/admin/interfaces', Icon: PlugZap },
-  { id: 'peripherals', title: 'Periféricos', url: '/admin/peripherals', Icon: Cable },
-  { id: 'prices', title: 'Preços', url: '/admin/prices', Icon: Coins },
-  { id: 'coupons', title: 'Cupões e Campanhas', url: '/admin/coupons', Icon: Tag },
-  { id: 'cards', title: 'Cartões', url: '/admin/cards', Icon: Wallet, roles: ['ADMIN', 'SUPERADMIN', 'STAFF'] },
-  { id: 'users', title: 'Utilizadores', url: '/admin/users', Icon: Users },
-  { id: 'transactions', title: 'Transacções', url: '/admin/transactions', Icon: CreditCard, roles: ['ADMIN', 'SUPERADMIN', 'STAFF'] },
-  { id: 'day-close', title: 'Fecho de Dia', url: '/admin/day-close', Icon: Banknote, roles: ['ADMIN', 'SUPERADMIN', 'STAFF', 'OPERATOR'] },
-  { id: 'website', title: 'Website', url: '/admin/website', Icon: Globe },
-  { id: 'settings', title: 'Definições', url: '/admin/settings', Icon: Settings },
-  { id: 'audit-log', title: 'Auditoria', url: '/admin/audit-log', Icon: ScrollText },
+  { id: 'overview', title: 'Visão Geral', url: '/admin/overview', Icon: LayoutDashboard, perm: 'overview' },
+  { id: 'operations', title: 'Operações', url: '/admin/operations', Icon: Activity, perm: 'operations' },
+  { id: 'machines', title: 'Máquinas', url: '/admin/machines', Icon: Cpu, perm: 'machines.view' },
+  { id: 'maintenance', title: 'Manutenção', url: '/admin/maintenance', Icon: Wrench, perm: 'maintenance' },
+  { id: 'interfaces', title: 'Interfaces', url: '/admin/interfaces', Icon: PlugZap, perm: 'settings' },
+  { id: 'peripherals', title: 'Periféricos', url: '/admin/peripherals', Icon: Cable, perm: 'settings' },
+  { id: 'prices', title: 'Preços', url: '/admin/prices', Icon: Coins, perm: 'prices' },
+  { id: 'coupons', title: 'Cupões e Campanhas', url: '/admin/coupons', Icon: Tag, perm: 'coupons' },
+  { id: 'cards', title: 'Cartões', url: '/admin/cards', Icon: Wallet, perm: 'cards.view' },
+  { id: 'users', title: 'Utilizadores', url: '/admin/users', Icon: Users, perm: 'users' },
+  { id: 'transactions', title: 'Transacções', url: '/admin/transactions', Icon: CreditCard, perm: 'transactions.view' },
+  { id: 'day-close', title: 'Fecho de Dia', url: '/admin/day-close', Icon: Banknote, perm: 'cash.view' },
+  { id: 'website', title: 'Website', url: '/admin/website', Icon: Globe, perm: 'website' },
+  { id: 'settings', title: 'Definições', url: '/admin/settings', Icon: Settings, perm: 'settings' },
+  { id: 'audit-log', title: 'Auditoria', url: '/admin/audit-log', Icon: ScrollText, perm: 'audit' },
   { id: 'tenants', title: 'Lojas', url: '/admin/tenants', Icon: Users, roles: ['SUPERADMIN'] },
 ]
 
@@ -57,13 +54,13 @@ export function AppSidebar(props) {
   const q = (searchQuery || '').trim()
   const location = useLocation()
 
-  const { role } = useAuth()
+  const { role, can } = useAuth()
   const { branding } = useBranding() || {}
   // Logo files that failed to load. The saved logo is tried first, then the shop's default one; when both
   // have failed (or nothing is configured) the plain gradient mark is shown. Each source is tried once.
   const [failedLogos, setFailedLogos] = React.useState([])
   const logoSrc = [branding?.logo].find((u) => u && !failedLogos.includes(u))
-  const visibleRoles = (i) => (i.roles || ['ADMIN', 'SUPERADMIN']).includes(role)
+  const visibleRoles = (i) => (i.roles ? i.roles.includes(role) : can(i.perm))
 
   const itemsById = new Map(navItems.map((i) => [i.id, i]))
 

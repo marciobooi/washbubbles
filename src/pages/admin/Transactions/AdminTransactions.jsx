@@ -66,8 +66,8 @@ export default function AdminTransactions() {
   const [cols, setCols] = useState(EMPTY_COLS)
   const [searchTerm, setSearchTerm] = useState('')
   const navigate = useNavigate()
-  const { role } = useAuth()
-  const canRefund = role === 'ADMIN' || role === 'SUPERADMIN'
+  const { can } = useAuth()
+  const canRefund = can('transactions.refund')
 
   const loadedCard = (t) => Boolean(t) && ['recharge', 'card_purchase'].includes(t.type) && Boolean(t.cardCode || t.cardId)
   const isCashSale = (t) => Boolean(t) && t.method === 'cash' && (loadedCard(t) || (!t.cardCode && !t.cardId))
