@@ -254,7 +254,7 @@ export default function StaffMenu() {
             >
               <WashingMachine className="w-6 h-6 text-teal-600 shrink-0" aria-hidden />
               <div>
-                <div className="font-semibold text-neutral-800">{linkBusy ? 'A pedir…' : 'Ligação às máquinas'}</div>
+                <div className="font-semibold text-neutral-800">{linkBusy ? 'A pedir…' : 'Reiniciar ligação'}</div>
                 <div className="text-xs text-neutral-500">Se as máquinas não arrancam: pede uma nova ligação ao controlador</div>
               </div>
             </button>

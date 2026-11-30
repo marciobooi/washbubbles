@@ -19,5 +19,5 @@ const PAGES = [['operations', 'operations'], ['overview', 'overview'], ['machine
 
 export const homePath = (can) => `/admin/${PAGES.find(([, p]) => can(p))?.[0] || 'profile'}`
 
-export const CARD_PERMISSIONS = [['cash', 'Caixa e hopper'], ['machines', 'Iniciar / libertar máquinas'], ['gift', 'Cartão de oferta'], ['key', 'Chave do servidor'], ['reader', 'Ligação às máquinas'], ['maintenance', 'Bloquear ecrã']]
+export const CARD_PERMISSIONS = [['cash', 'Caixa e hopper'], ['machines', 'Iniciar / libertar máquinas'], ['gift', 'Cartão de oferta'], ['key', 'Chave do servidor'], ['reader', 'Reiniciar ligação'], ['maintenance', 'Bloquear ecrã']]
 export const CARD_ROLES = { ADMIN: ['Tudo', null], OPERATOR: ['Operador', ['cash', 'machines']], TECHNICIAN: ['Técnico', ['machines', 'reader', 'maintenance']], CUSTOM: ['Personalizado', []] }
