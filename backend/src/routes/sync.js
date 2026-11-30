@@ -153,6 +153,12 @@ function parseItems(items) {
  * POST /api/sync/push/sale
  * Receives a sale created locally on the POS
  */
+router.post('/push/invoice-request', async (req, res) => {
+  const { saveRequest } = await import('../services/invoicing.js')
+  try { await saveRequest(req.tenantId, req.body || {}) } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e }
+  res.json({ success: true })
+})
+
 router.post('/push/sale', async (req, res) => {
   try {
     const data = req.body
@@ -664,7 +670,7 @@ async function handlePull(req, res, Model, label) {
     const query = req.query.since ? { updatedAt: { $gte: new Date(req.query.since) } } : {}
     let items = await ModelT.find(query).lean()
     // the shop's mailbox password never travels to a shop PC (it is only meaningful on the central server)
-    if (Model === Setting) items = items.filter((s) => s.key !== 'shopmail.account')
+    if (Model === Setting) items = items.filter((s) => s.key !== 'shopmail.account' && s.key !== 'invoicing.config')
     res.json(items)
   } catch (err) {
     console.error(`[Sync] Pull ${label} error:`, err)

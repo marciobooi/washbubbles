@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import api from '@/services/api'
 import * as localApi from '@/services/local-api'
+import { isValidNif } from '@/lib/nif'
 import { formatReceiptText } from '@/lib/receipt'
 import { toast } from '@/components/ui/Toast'
 import { Mail, Printer } from 'lucide-react'
@@ -16,18 +17,32 @@ import { useTranslation } from 'react-i18next'
  * it shows whenever the kiosk has `items` for this sale. Email needs the
  * sale to already exist server-side (the route looks it up by batch), so it
  * only shows when `batchId` came from a network-settled payment.
+ *
+ * With `invoicing` on, the invoice replaces the plain receipt: NIF and/or e-mail go to /pos/invoice-details,
+ * and closing the card in any way tells the server it can issue the document now.
  */
-export default function ReceiptPrompt({ items, batchId, kioskKey, onClose, onHold, defaultEmail = '' }) {
+export default function ReceiptPrompt({ items, batchId, kioskKey, onClose, onHold, defaultEmail = '', invoicing = false }) {
   const { t } = useTranslation('cart')
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [focused, setFocused] = useState(false)
   const [edited, setEdited] = useState(false)
+  const [nif, setNif] = useState('')
+  // Closed without sending (button, countdown or next sale): say so once, from the unmount.
+  const sent = useRef(false)
+  const latest = useRef({})
+  latest.current = { invoicing, batchId, kioskKey }
+  useEffect(() => () => {
+    const l = latest.current
+    if (!l.invoicing || !l.batchId || sent.current) return
+    sent.current = true
+    api.invoiceDetails({ batchId: l.batchId, done: true }, { apiKey: l.kioskKey }).catch(() => {}) // the server issues it after its own wait anyway
+  }, [])
   // A customer's card with an email: it comes filled in (they can still change it). Only while they have not typed anything.
   useEffect(() => { if (defaultEmail && !edited && !email) setEmail(defaultEmail) }, [defaultEmail])
   // The countdown that closes this popup (in App) stops while the customer is typing, or a send / print is running.
-  const busy = focused || (edited && email.length > 0) || sending || printing
+  const busy = focused || (edited && email.length > 0) || nif.length > 0 || sending || printing
   useEffect(() => { onHold?.(busy) }, [busy])
   useEffect(() => () => onHold?.(false), [])
 
@@ -35,7 +50,25 @@ export default function ReceiptPrompt({ items, batchId, kioskKey, onClose, onHol
   const canEmail = Boolean(batchId)
   if (!canPrint && !canEmail) return null
 
+  async function sendInvoice() {
+    if (!nif && !email) return toast({ title: t('rcNifOrEmail'), variant: 'destructive' })
+    if (nif && !isValidNif(nif)) return toast({ title: t('rcInvalidNif'), variant: 'destructive' })
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return toast({ title: t('rcInvalidEmail'), variant: 'destructive' })
+    setSending(true)
+    try {
+      await api.invoiceDetails({ batchId, nif, email, done: true }, { apiKey: kioskKey })
+      sent.current = true
+      toast({ title: t('rcInvoiceSaved'), description: email || nif, variant: 'success' })
+      onClose()
+    } catch (e) {
+      toast({ title: t('rcSendError'), description: e?.message, variant: 'destructive' })
+    } finally {
+      setSending(false)
+    }
+  }
+
   async function send() {
+    if (invoicing) return sendInvoice()
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       toast({ title: t('rcInvalidEmail'), variant: 'destructive' })
       return
@@ -77,7 +110,7 @@ export default function ReceiptPrompt({ items, batchId, kioskKey, onClose, onHol
       : "fixed bottom-4 right-4 z-40 bg-white rounded-xl shadow-2xl border border-neutral-200 p-4 max-w-xs"}>
       <div className="flex items-center gap-2 text-primary-700 mb-2">
         <Mail className="h-5 w-5" />
-        <span className="font-semibold text-sm">{t('rcWant')}</span>
+        <span className="font-semibold text-sm">{t(invoicing ? 'rcInvoiceWant' : 'rcWant')}</span>
       </div>
 
       {canPrint && (
@@ -89,6 +122,21 @@ export default function ReceiptPrompt({ items, batchId, kioskKey, onClose, onHol
           <Printer className="h-4 w-4" />
           {printing ? t('rcPrinting') : t('rcPrint')}
         </button>
+      )}
+
+      {canEmail && invoicing && (
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="off"
+          aria-label="NIF"
+          value={nif}
+          onChange={(e) => setNif(e.target.value.replace(/\D/g, '').slice(0, 9))}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={t('rcNif')}
+          className={busy ? "w-full mb-3 px-4 py-3 text-2xl rounded-xl border-2 border-primary-400" : "w-full mb-2 px-2 py-1.5 text-sm rounded-lg border border-neutral-300"}
+        />
       )}
 
       {canEmail && (

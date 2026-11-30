@@ -807,7 +807,7 @@ router.get('/settings', requireAdmin, async (req, res) => {
   const SettingT = withTenant(Setting, req)
   // sync.* are this shop's private settings (a key waiting for the connection): never listed. Secrets are listed as set / not set,
   // never with their value (the screen that edits one reads it on its own, see GET /settings/:key).
-  const SECRET_SETTINGS = new Set(['adminPin', 'adminPin.history', 'payments.mbway.apiKey', 'shopmail.account'])
+  const SECRET_SETTINGS = new Set(['adminPin', 'adminPin.history', 'payments.mbway.apiKey', 'shopmail.account', 'invoicing.config'])
   const list = (await SettingT.find().lean())
     .filter((s) => !String(s.key).startsWith('sync.'))
     .map((s) => (SECRET_SETTINGS.has(s.key) ? { ...s, value: s.value ? '••••••' : s.value } : s))
@@ -829,6 +829,7 @@ router.post('/ws/clients/disconnect', requireAdmin, async (req, res) => {
 })
 
 router.get('/settings/:key', requireAdmin, async (req, res) => {
+  if (req.params.key === 'invoicing.config') return res.json({ key: req.params.key, value: null }) // see /invoicing
   if (req.params.key === 'shopmail.account') return res.json({ key: req.params.key, value: null }) // see /shop-mail
   if (String(req.params.key).startsWith('sync.')) return res.json({ key: req.params.key, value: null })
   if (req.params.key === 'adminPin') {
@@ -930,6 +931,39 @@ router.post('/shop-mail/test', requireAdmin, async (req, res) => {
   } catch (err) { res.status(502).json({ error: 'Não foi possível enviar: ' + (err.message || 'erro do servidor de email') }) }
 })
 
+// Invoices (services/invoicing.js): central server only, where the sales of the shop arrive and the secrets stay.
+const invoicingRoute = (fn) => async (req, res) => {
+  const inv = await import('../services/invoicing.js')
+  if (!inv.isCentral()) return res.status(409).json({ error: 'As faturas configuram-se no servidor central', code: 'central-only' })
+  try { await fn(inv, req, res) } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e }
+}
+const invoicingState = async (inv, tenantId) => {
+  const Invoice = (await import('../models/invoice.js')).default
+  return {
+    config: await inv.getPublicConfig(tenantId),
+    toSettle: (await inv.listToSettle(tenantId)).map((s) => ({ id: String(s._id), amount: s.amount, createdAt: s.createdAt })),
+    invoices: await Invoice.find({ tenantId }).sort({ createdAt: -1 }).limit(50).lean(),
+  }
+}
+router.get('/invoicing', requireAdmin, invoicingRoute(async (inv, req, res) => res.json(await invoicingState(inv, req.tenantId))))
+router.put('/invoicing', requireAdmin, invoicingRoute(async (inv, req, res) => {
+  await inv.saveConfig(req.tenantId, req.body || {})
+  const { clientSecret, atPassword, ...safe } = req.body || {}
+  logAction(req, 'invoicing.update', 'Setting', 'invoicing', { ...safe, secretChanged: !!(clientSecret || atPassword) })
+  res.json(await invoicingState(inv, req.tenantId))
+}))
+router.post('/invoicing/settle/:saleId', requireAdmin, invoicingRoute(async (inv, req, res) => {
+  const doc = await inv.settle(req.tenantId, req.params.saleId, req.body || {})
+  logAction(req, 'invoicing.settle', 'Sale', req.params.saleId, { amount: doc.amount })
+  res.json(await invoicingState(inv, req.tenantId))
+}))
+router.post('/invoicing/retry/:id', requireAdmin, invoicingRoute(async (inv, req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'Not found' })
+  await inv.retry(req.tenantId, req.params.id)
+  logAction(req, 'invoicing.retry', 'Invoice', req.params.id, {})
+  res.json(await invoicingState(inv, req.tenantId))
+}))
+
 router.post('/settings', requireAdmin, async (req, res) => {
   const { key, value } = req.body
   if (!key || typeof key !== 'string' || key.length > 100) return res.status(400).json({ error: 'Missing key' })
@@ -938,6 +972,7 @@ router.post('/settings', requireAdmin, async (req, res) => {
   if (key === 'adminPin.setVia') return res.status(400).json({ error: 'Esta definição não pode ser alterada aqui' })
   if (key === 'adminPin.history') return res.status(400).json({ error: 'Esta definição não pode ser alterada aqui' })
   if (key === 'adminPin.setAt') return res.status(400).json({ error: 'Esta definição não pode ser alterada aqui' }) // written with the PIN itself
+  if (key.startsWith('invoicing.')) return res.status(400).json({ error: 'Use /invoicing' })
   if (key === 'shopmail.account') return res.status(400).json({ error: 'Use /shop-mail' }) // the password must be encrypted on its way in
   // Seconds before unspent cash is paid back from the hopper; 0 = never. A bad value here
   // would either keep a customer's money forever or pay it out at once, so refuse it.

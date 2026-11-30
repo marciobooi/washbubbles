@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Palette, Image as ImageIcon, Globe, Scale, SlidersHorizontal, ShieldCheck, Wifi as WifiIcon, CreditCard as CardIcon, MessageCircle, Bell, Power } from 'lucide-react'
+import { Palette, Image as ImageIcon, Globe, Scale, SlidersHorizontal, ShieldCheck, Wifi as WifiIcon, CreditCard as CardIcon, MessageCircle, Bell, Power, Receipt } from 'lucide-react'
 import ShutdownScheduleForm from '@/components/ShutdownScheduleForm'
 import PageHeader from '@/components/PageHeader'
 import BrandingTab from './BrandingTab'
@@ -13,6 +13,7 @@ import AlertsTab from './AlertsTab'
 import CreditSettings from './CreditSettings'
 import WhatsAppTab from './WhatsAppTab'
 import AdvancedTab from './AdvancedTab'
+import InvoicingTab from './InvoicingTab'
 
 // Two menu entries share this page: "Website" (what the public sees: branding, banner, the start page, legal) and "Definições" (how
 // the shop works: the kiosk PIN, WiFi, MB WAY, WhatsApp). 'scope' picks the tabs; each tab loads its own data when it becomes active.
@@ -27,6 +28,7 @@ const TABS = [
   { id: 'payments', label: 'Mbway', Icon: CardIcon, scope: 'system' },
   { id: 'whatsapp', label: 'WhatsApp', Icon: MessageCircle, scope: 'system' },
   { id: 'credit', label: 'Cartão e crédito', Icon: CardIcon, scope: 'system' },
+  { id: 'invoicing', label: 'Faturas', Icon: Receipt, scope: 'system' },
   { id: 'alerts', label: 'Email', Icon: Bell, scope: 'system' },
   { id: 'shutdown', label: 'Desligar PC', Icon: Power, scope: 'system' },
 ]
@@ -72,6 +74,7 @@ export default function AdminSettings({ scope = 'website' }) {
       {activeTab === 'credit' && <CreditSettings />}
       {activeTab === 'shutdown' && <ShutdownScheduleForm />}
       {activeTab === 'whatsapp' && <WhatsAppTab />}
+      {activeTab === 'invoicing' && <InvoicingTab />}
       {activeTab === 'advanced' && <AdvancedTab />}
     </div>
   )

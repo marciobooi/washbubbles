@@ -30,6 +30,7 @@ import { startDomainWatcher } from './services/domainWatcher.js'
 import { hasRole } from './services/roles.js'
 import { startShutdownScheduler } from './services/shutdownScheduler.js'
 import { startDailyBackup } from './services/dailyBackup.js'
+import { startInvoicing } from './services/invoicing.js'
 import { startFlowTimer } from './services/flows.js'
 
 // Enforce presence of JWT secret in production-like environments
@@ -321,6 +322,7 @@ async function start() {
     }
     startFlowTimer() // customer actions (flows) are closed when idle and sent to the central server
     if (hasRole('worker')) kioskWatchdog.start()
+    if (hasRole('worker')) startInvoicing() // central server only (it returns at once on a shop PC)
     // translations that the last restart cut off (an update restarts the server) are started again, a little after the translator is up
     if (hasRole('worker')) setTimeout(async () => {
       try {

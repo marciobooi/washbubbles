@@ -155,6 +155,11 @@ export class Uplink extends EventEmitter {
       if (sameTenant(tenantId)) this.enqueue('coupon', String(code), { code, redemption_count: redemptionCount }).catch(this.logQueueError)
     }
     modelEvents.on('coupon:redeemed', onCoupon)
+    // what the customer typed for the invoice (NIF, e-mail); one entry per state so a later 'done' is not lost
+    const onInvoiceRequest = ({ tenantId, ...p }) => {
+      if (sameTenant(tenantId)) this.enqueue('invoice_request', p.batchId, p).catch(this.logQueueError)
+    }
+    modelEvents.on('invoice:request', onInvoiceRequest)
     const onAudit = (a) => {
       if (!sameTenant(a.tenantId)) return
       this.enqueue('audit', String(a._id), { local_id: String(a._id), action: a.action, target_type: a.targetType, target_id: a.targetId, actor: a.actorUsername, details: a.details, created_at: a.createdAt }).catch(this.logQueueError)
@@ -167,6 +172,7 @@ export class Uplink extends EventEmitter {
     this.unsubscribers.push(
       () => modelEvents.off('sale:created', onSale),
       () => modelEvents.off('coupon:redeemed', onCoupon),
+      () => modelEvents.off('invoice:request', onInvoiceRequest),
       () => modelEvents.off('audit:created', onAudit),
       () => modelEvents.off('sale:refunded', onSale),
       () => modelEvents.off('dayclose:created', onDayClose),
@@ -445,6 +451,9 @@ export class Uplink extends EventEmitter {
       case 'coupon':
         await this.post('/sync/push/coupon', p)
         return
+      case 'invoice_request':
+        await this.post('/sync/push/invoice-request', p)
+        break
       case 'audit':
         await this.post('/sync/push/audit', p)
         return

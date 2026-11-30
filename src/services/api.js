@@ -375,6 +375,12 @@ export function createApi(config) {
     return request('/pos/receipt', { method: 'POST', json: { batchId, email }, expect: 'json', headers, skipAuth: true })
   }
 
+  // NIF / e-mail for the invoice of a sale batch; done = the prompt closed, the document can be issued
+  function invoiceDetails(payload, opts) {
+    const headers = opts?.apiKey ? { Authorization: `ApiKey ${String(opts.apiKey)}` } : undefined
+    return request('/pos/invoice-details', { method: 'POST', json: payload, expect: 'json', headers, skipAuth: true })
+  }
+
   // Day Close
   function getDayCloseSummary() {
     return request('/admin/day-close/summary', { method: 'GET', expect: 'json' });
@@ -778,6 +784,7 @@ export function createApi(config) {
     gatewayCashPay,
     wifiVoucher,
     emailReceipt,
+    invoiceDetails,
 
     // Interfaces
     getInterfaces,
@@ -909,6 +916,7 @@ export const {
   gatewayCashPay,
   wifiVoucher,
   emailReceipt,
+  invoiceDetails,
   getInterfaces,
   createInterface,
   updateInterface,

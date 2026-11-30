@@ -373,12 +373,15 @@ router.post('/day-close/:id/email', requireKioskOrAdmin, async (req, res) => {
 // "the card in the reader", which goes stale when a card-removed message is missed, and then showed the PREVIOUS customer's e-mail to
 // the next one (2026-11-03). A cash sale, or a sale of another shop, has no hint.
 router.get('/receipt-hint/:batchId', requireKiosk, async (req, res) => {
+  const on = !!(await withTenant(Setting, req).findOne({ key: 'invoicing.public' }).lean())?.value?.enabled
+  // spend with a loyalty card is not invoiced (the money was invoiced at the top-up): that sale keeps the plain receipt
+  const invoicing = on && !(await withTenant(Sale, req).findOne({ batchId: String(req.params.batchId), method: 'card' }).select('_id').lean())
   const sale = await withTenant(Sale, req).findOne({ batchId: String(req.params.batchId), cardCode: { $exists: true, $ne: '' }, method: 'card' }).select('cardCode').lean()
-  if (!sale) return res.json({ email: '' })
+  if (!sale) return res.json({ email: '', invoicing })
   const Card = (await import('../models/card.js')).default
   const card = await withTenant(Card, req).findOne({ code: sale.cardCode }).select('email').lean()
   const email = String(card?.email || '').trim()
-  res.json({ email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '' })
+  res.json({ email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '', invoicing })
 })
 
 // "Refresh the kiosk screens": called by the shop PC's updater when an update is done (kiosk key). Every screen of the shop reloads as
@@ -988,7 +991,19 @@ router.post('/alert', requireKiosk, async (req, res) => {
   res.json({ success: true })
 })
 
+// What the customer typed after paying: NIF and/or e-mail for the invoice; done = the prompt closed.
+router.post('/invoice-details', requireKiosk, async (req, res) => {
+  const { saveRequest } = await import('../services/invoicing.js')
+  const { batchId, nif, email, done } = req.body || {}
+  let saved
+  try { saved = await saveRequest(req.tenantId, { batchId, nif, email, done }) } catch (e) { if (e.status) return res.status(e.status).json({ error: e.message }); throw e }
+  const modelEvents = (await import('../services/modelEvents.js')).default
+  modelEvents.emit('invoice:request', { tenantId: req.tenantId, ...saved })
+  res.json({ success: true })
+})
+
 /**
+ * With invoicing on, the invoice e-mailed by the provider replaces this (see /invoice-details).
  * POST /pos/receipt — email a plain purchase confirmation for a sale batch.
  *
  * Deliberately NOT a fiscal document (no ATCUD, no QR code, no AT/SAF-T
