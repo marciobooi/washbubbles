@@ -62,7 +62,7 @@ export function documentBody(inv, cfg, parent) {
     customer_business_name: 'Consumidor Final',
     ...(inv.nif ? { customer_tax_registration_number: inv.nif, customer_business_name: `Cliente ${inv.nif}` } : {}),
     vat_included_prices: true,
-    payment_mechanism: inv.method === 'mbway' ? 'MB' : 'MO',
+    payment_mechanism: inv.method === 'mbway' ? 'TR' : 'MO',
     external_reference: inv.batchId || inv.key,
     ...(parent ? { parent_documents_ids: [parent.docId], parent_document_reference: parent.docNo } : {}),
     lines: [{

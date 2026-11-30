@@ -85,9 +85,9 @@ describe('Invoicing (TOC Online, mocked)', function () {
     expect(toc.docs).to.have.length(54)
     expect(Math.round(toc.docs.reduce((t, d) => t + d.lines[0].unit_price, 0) * 100)).to.equal(23500)
     expect(toc.docs.every((d) => d.document_type === 'FR' && d.vat_included_prices && d.lines[0].tax_percentage === 23)).to.equal(true)
-    // flat body; cash = MO, MB WAY = MB
+    // flat body; cash = MO, MB WAY = TR
     expect(toc.docs.some((d) => 'data' in d)).to.equal(false)
-    expect(toc.docs.filter((d) => d.payment_mechanism === 'MB')).to.have.length(6)
+    expect(toc.docs.filter((d) => d.payment_mechanism === 'TR')).to.have.length(6)
     expect(toc.docs.filter((d) => d.payment_mechanism === 'MO')).to.have.length(48)
   })
 
