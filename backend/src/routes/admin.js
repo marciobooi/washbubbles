@@ -443,7 +443,8 @@ function exceeds(actor, account) {
 // true (and answered) when the account in :id is out of the actor's reach
 async function refuseIfAbove(req, res) {
   if (isFullAdmin(req.userModel) || !mongoose.isValidObjectId(req.params.id)) return false
-  const u = await withTenant(User, req).findById(req.params.id).select('role permissions').lean()
+  // a superadmin is left to the route, which answers "not found"
+  const u = await withTenant(User, req).findOne({ _id: req.params.id, ...hideSuperadmins(req) }).select('role permissions').lean()
   if (u && exceeds(req.userModel, u)) {
     res.status(403).json({ error: 'Sem permissão para este utilizador' })
     return true
@@ -453,7 +454,7 @@ async function refuseIfAbove(req, res) {
 
 router.get('/users/:id', requirePerm('users'), async (req, res) => {
   const UserT = withTenant(User, req)
-  const u = await UserT.findById(req.params.id).select('username role permissions apiKey createdAt').lean()
+  const u = await UserT.findOne({ _id: req.params.id, ...hideSuperadmins(req) }).select('username role permissions apiKey createdAt').lean()
   if (!u) return res.status(404).json({ error: 'User not found' })
   if (exceeds(req.userModel, u)) return res.status(403).json({ error: 'Sem permissão para este utilizador' })
   u.apiKey = u.apiKey ? u.apiKey.slice(0, 8) + '…' : null

@@ -93,12 +93,24 @@ describe('Permissions', function () {
     expect((await mk({ role: 'CUSTOM', permissions: ['settings'] })).status).to.equal(403)
     expect((await mk({ role: 'CUSTOM', permissions: ['nope'] })).status).to.equal(400)
     expect((await mk({ role: 'CUSTOM', permissions: ['prices'] })).status).to.equal(200)
-    for (const target of [admin, strong]) {
+    for (const target of [await make('ADMIN', undefined, 'shopadmin'), strong]) {
       expect((await as(boss, 'put', `/users/${target._id}`, { password: 'stolen-pass-1' })).status).to.equal(403)
       expect((await as(boss, 'delete', `/users/${target._id}`)).status).to.equal(403)
       expect((await as(boss, 'post', `/users/${target._id}/rotate`)).status).to.equal(403)
     }
     expect((await as(boss, 'put', `/users/${boss._id}`, { permissions: ['users', 'settings'] })).status).to.equal(403)
+  })
+
+  it('a superadmin is "not found" to anyone who is not one', async () => {
+    const root = await make('SUPERADMIN', undefined, 'root')
+    const boss = await make('CUSTOM', ['users'], 'boss')
+    for (const who of [await make('ADMIN', undefined, 'shopadmin'), boss]) {
+      expect((await as(who, 'get', `/users/${root._id}`)).status).to.equal(404)
+      expect((await as(who, 'put', `/users/${root._id}`, { username: 'z' })).status).to.equal(404)
+      expect((await as(who, 'delete', `/users/${root._id}`)).status).to.equal(404)
+      expect((await as(who, 'post', `/users/${root._id}/rotate`)).status).to.equal(404)
+    }
+    expect((await as(root, 'get', `/users/${root._id}`)).status).to.equal(200)
   })
 
   it('changing the role without a list goes back to the preset; same role keeps the list', async () => {
