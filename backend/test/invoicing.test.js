@@ -31,15 +31,16 @@ function mockToc() {
 
 describe('Invoicing (TOC Online, mocked)', function () {
   this.timeout(30000)
-  let app, tenant, tok, toc
+  let app, tenant, tok, toc, savedSync
   const h = () => ({ Authorization: `Bearer ${tok}` })
   const later = () => new Date(Date.now() + HOLD_MS + 60_000)
   const creds = { clientId: 'id', clientSecret: 'segredo-toc', oauthUrl: 'https://mock.invalid/oauth', apiUrl: 'https://mock.invalid' }
   before(async () => {
+    savedSync = process.env.SYNC_SERVER_URL; delete process.env.SYNC_SERVER_URL // invoicing is central-only; other suites leave it set
     await startTestDb(); await clearTestDb(); await Invoice.init(); app = await buildTestApp()
     const s = await seedTenantAndUsers(); tenant = s.tenant; tok = signToken(s.admin)
   })
-  after(async () => { await stopTestDb() })
+  after(async () => { if (savedSync !== undefined) process.env.SYNC_SERVER_URL = savedSync; await stopTestDb() })
   beforeEach(async () => {
     await Promise.all([Sale.deleteMany({}), Invoice.deleteMany({}), InvoiceRequest.deleteMany({}), Setting.deleteMany({})])
     resetTocTokens(); toc = mockToc()
