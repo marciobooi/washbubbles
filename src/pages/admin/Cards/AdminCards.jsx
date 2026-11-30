@@ -7,8 +7,11 @@ import { SkeletonTable } from '@/components/ui/Skeleton'
 import { Card } from '@/components/ui/card'
 import { CreditCard, Search, RefreshCw, Mail, Phone, User, FileText, X, Calendar, Clock, Plus, Edit2, Save, Gift, Pencil } from 'lucide-react'
 import GiftCardForm from '@/components/GiftCardForm'
+import { useAuth } from '@/context/AuthContext'
 
 export default function AdminCards() {
+  const { can } = useAuth()
+  const canEdit = can('cards.edit')
   const [cards, setCards] = useState([])
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
@@ -233,18 +236,20 @@ export default function AdminCards() {
         title="Cartões de Cliente"
         actions={
           <div className="flex flex-wrap items-center gap-3">
-            <button onClick={blankCard} disabled={blanking} className="abtn abtn-danger">
-              <X className="h-4 w-4" />
-              {blanking ? 'A apagar…' : 'Limpar cartão no leitor'}
-            </button>
-            <button onClick={() => setGiftOpen(true)} className="abtn">
-              <Gift className="h-4 w-4" />
-              Cartão de oferta
-            </button>
-            <button onClick={openCreateForm} className="abtn abtn-primary">
-              <Plus className="h-4 w-4" />
-              Criar Cartão
-            </button>
+            {canEdit && (<>
+              <button onClick={blankCard} disabled={blanking} className="abtn abtn-danger">
+                <X className="h-4 w-4" />
+                {blanking ? 'A apagar…' : 'Limpar cartão no leitor'}
+              </button>
+              <button onClick={() => setGiftOpen(true)} className="abtn">
+                <Gift className="h-4 w-4" />
+                Cartão de oferta
+              </button>
+              <button onClick={openCreateForm} className="abtn abtn-primary">
+                <Plus className="h-4 w-4" />
+                Criar Cartão
+              </button>
+            </>)}
             <button onClick={loadCards} className="abtn">
               <RefreshCw className="h-4 w-4" />
               Atualizar
@@ -283,13 +288,13 @@ export default function AdminCards() {
                 <th className="px-4 py-2 text-left">NIF</th>
                 <th className="px-4 py-2 text-left">Criado</th>
                 <th className="px-4 py-2 text-left">Atualizado</th>
-                <th className="px-4 py-2 text-left">Ações</th>
+                {canEdit && <th className="px-4 py-2 text-left">Ações</th>}
               </tr>
             </thead>
             <tbody className="divide-y">
               {filteredCards.length === 0 ? (
                 <tr>
-                  <td colSpan="9" className="p-12 text-center text-muted-foreground">
+                  <td colSpan={canEdit ? 9 : 8} className="p-12 text-center text-muted-foreground">
                     {searchTerm ? 'Nenhum cartão encontrado' : 'Nenhum cartão registado'}
                   </td>
                 </tr>
@@ -314,16 +319,18 @@ export default function AdminCards() {
                     <td className="px-4 py-2">{card.contribuinte || '-'}</td>
                     <td className="px-4 py-2">{formatDate(card.createdAt)}</td>
                     <td className="px-4 py-2">{formatDate(card.updatedAt)}</td>
-                    <td className="px-4 py-2">
-                      <button
-                        onClick={(e) => openEditForm(card, e)}
-                        className="abtn abtn-icon"
-                        title="Editar"
-                        aria-label={`Editar cartão ${card.code}`}
-                      >
-                        <Pencil />
-                      </button>
-                    </td>
+                    {canEdit && (
+                      <td className="px-4 py-2">
+                        <button
+                          onClick={(e) => openEditForm(card, e)}
+                          className="abtn abtn-icon"
+                          title="Editar"
+                          aria-label={`Editar cartão ${card.code}`}
+                        >
+                          <Pencil />
+                        </button>
+                      </td>
+                    )}
                   </tr>
                 ))
               )}

@@ -3,6 +3,7 @@ import { shopDateTime } from '@/lib/shopTime'
 import { toast } from '@/components/ui/Toast'
 import api from '@/services/api'
 import Modal from '@/components/ui/Modal'
+import { useAuth } from '@/context/AuthContext'
 import { PiggyBank, Trash2, Undo2, Mail, Eye } from 'lucide-react'
 import DayCloseForm from '@/components/dayClose/DayCloseForm'
 import HopperRefillModal from '@/components/dayClose/HopperRefillModal'
@@ -12,6 +13,8 @@ import { fmt, fmtDenomLabel, DiscrepancyPill, ALL_CASH_DENOMS, CoinChipGrid, bui
 
 // ─────────────────────────────────────────────────────────────────────────────
 export default function AdminDayClose() {
+  const { can } = useAuth()
+  const canManage = can('cash.manage') // view only: summary and history; the server refuses the rest anyway
   const [summary, setSummary]               = useState(null)
   const [summaryLoading, setSummaryLoading] = useState(true)
   const [history, setHistory]               = useState([])
@@ -124,13 +127,13 @@ export default function AdminDayClose() {
 
       {/* the three areas of the day close */}
       <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {[['fecho', 'Fecho'], ['hopper', 'Hopper'], ['historico', 'Histórico de fechos']].map(([id, label]) => (
+        {[['fecho', 'Fecho'], ...(canManage ? [['hopper', 'Hopper']] : []), ['historico', 'Histórico de fechos']].map(([id, label]) => (
           <button key={id} type="button" onClick={() => setTab(id)}
             className={`px-4 py-2.5 text-sm font-semibold rounded-lg border whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-[var(--primary,#0d9488)] ${tab === id ? 'bg-[var(--primary,#0d9488)] text-white border-transparent hover:bg-[color-mix(in_srgb,var(--primary,#0d9488)_88%,black)]' : 'bg-white border-black/[0.12] text-neutral-700 hover:bg-white hover:border-[var(--primary,#0d9488)] hover:text-[var(--primary,#0d9488)] active:bg-neutral-50'}`}>
             {label}
           </button>
         ))}
-        <div className="flex items-center gap-2 ml-auto flex-nowrap">
+        {canManage && <div className="flex items-center gap-2 ml-auto flex-nowrap">
           <button
             type="button"
             onClick={() => setFloatModalOpen(true)}
@@ -153,7 +156,7 @@ export default function AdminDayClose() {
           >
             Levantamento
           </button>
-        </div>
+        </div>}
       </div>
 
       {tab === 'hopper' && (
@@ -170,6 +173,7 @@ export default function AdminDayClose() {
       )}
 
       <DayCloseForm
+        readOnly={!canManage}
         view={tab === 'hopper' ? 'hopper' : 'fecho'}
         hidden={tab === 'historico'}
         summary={summary}

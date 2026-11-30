@@ -100,7 +100,7 @@ function SummaryPanel({ summary }) {
   )
 }
 
-export default function DayCloseForm({ summary, summaryLoading, onSubmit, onPreview, onEmptyHopper, emptying, onPayoutCoins, onClosed, onEmail, onDone, view = 'fecho', hidden = false }) {
+export default function DayCloseForm({ summary, summaryLoading, onSubmit, onPreview, onEmptyHopper, emptying, onPayoutCoins, onClosed, onEmail, onDone, view = 'fecho', hidden = false, readOnly = false }) {
   const [countedDenoms, setCountedDenoms]   = useState(buildDenomState(ALL_CASH_DENOMS))
   const [hopperActualDenoms, setHopperActualDenoms] = useState(buildDenomState(COIN_DENOMS))
   const [hopperTargetDenoms, setHopperTargetDenoms] = useState(buildDenomState(COIN_DENOMS))
@@ -331,7 +331,8 @@ export default function DayCloseForm({ summary, summaryLoading, onSubmit, onPrev
       ) : null}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      {/* who may only see the day close gets the summary above, not the wizard */}
+      {!readOnly && <form onSubmit={handleSubmit} className="space-y-4">
         {view === 'fecho' && (
           <ol className="flex items-start" aria-label={`Passo ${step} de 4`}>
             {['Contar', 'Banco', 'Notas', 'Relatório'].map((t, i) => {
@@ -516,7 +517,7 @@ export default function DayCloseForm({ summary, summaryLoading, onSubmit, onPrev
             {step < 4 && <Button type="button" onClick={goNext} className="flex-1">Seguinte</Button>}
           </div>
         )}
-      </form>
+      </form>}
     </div>
   )
 }
