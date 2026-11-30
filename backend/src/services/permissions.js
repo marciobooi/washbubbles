@@ -1,6 +1,6 @@
 /** What each dashboard user may see and do. ADMIN/SUPERADMIN: everything. Others: their own list, or the role's preset. */
 export const PERMISSIONS = ['overview', 'operations', 'machines.view', 'machines.edit', 'maintenance', 'cash.view', 'cash.manage',
-  'transactions.view', 'transactions.refund', 'cards.view', 'cards.edit', 'prices', 'coupons', 'website', 'settings', 'users', 'audit']
+  'transactions.view', 'transactions.refund', 'cards.view', 'cards.edit', 'prices', 'coupons', 'website', 'settings', 'staff', 'users', 'audit']
 
 export const PRESETS = {
   STAFF: ['overview', 'machines.view', 'transactions.view', 'cards.view', 'cash.view'],

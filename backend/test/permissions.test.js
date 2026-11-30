@@ -21,14 +21,13 @@ const MATRIX = {
     'post /users/ID/rotate', 'post /transactions', 'post /transactions/ID/refund', 'post /credit/keep', 'post /cards', 'put /cards/ID',
     'post /cards/gift', 'post /cards/blank-reader', 'get /landing/defaults', 'get /landing/translations', 'get /legal/status',
     'post /legal/translate', 'post /landing/translate', 'get /landing/glossary', 'put /landing/glossary', 'delete /landing/glossary',
-    'get /settings', 'get /settings/adminPin', 'post /settings', 'delete /settings/x', 'post /settings/logo', 'post /settings/banner-image',
+    'post /settings', 'delete /settings/x', 'get /settings', 'post /settings/logo', 'post /settings/banner-image',
     'get /ws/clients', 'post /ws/clients/disconnect', 'get /alerts/catalog', 'put /alerts/prefs', 'get /shop-mail', 'put /shop-mail',
     'post /shop-mail/test', 'get /invoicing', 'put /invoicing', 'post /invoicing/settle/ID', 'post /invoicing/retry/ID',
     'post /interfaces', 'put /interfaces/ID', 'delete /interfaces/ID', 'post /interfaces/ID/status', 'get /prices', 'get /prices/lookup',
     'get /prices/ID', 'post /prices', 'put /prices/ID', 'delete /prices/ID', 'get /coupons', 'post /coupons', 'put /coupons/ID',
     'delete /coupons/ID', 'get /marketing/opt-in-count', 'post /marketing/broadcast', 'post /peripherals', 'put /peripherals/ID',
-    'delete /peripherals/ID', 'post /hardware/reinit', 'get /hardware/health', 'post /hardware/reset-link', 'post /staff-cards/write',
-    'post /staff-cards/blank', 'post /kiosks/ID/command', 'get /audit-log', 'get /whatsapp/status', 'post /whatsapp/disconnect',
+    'delete /peripherals/ID', 'post /hardware/reinit', 'get /hardware/health', 'post /hardware/reset-link', 'post /kiosks/ID/command', 'get /audit-log', 'get /whatsapp/status', 'post /whatsapp/disconnect',
     'get /sync/status', 'post /sync/flush', 'post /sync/retry-dead', 'get /tenants'],
 }
 
@@ -81,6 +80,27 @@ describe('Permissions', function () {
       expect((await as(u, 'post', '/settings', { key, value: '1' })).status, key).to.equal(403)
       expect((await as(u, 'delete', `/settings/${key}`)).status, key).to.equal(403)
     }
+  })
+
+  it('the PIN and the master cards need `staff`, not `settings`', async () => {
+    const s = await make('CUSTOM', ['settings'], 'sets')
+    const k = await make('CUSTOM', ['staff'], 'keys')
+    const Setting = (await import('../src/models/setting.js')).default
+    await Setting.create({ tenantId: tenant._id, key: 'staffCards', value: { enabled: true, cards: [{ code: '123', label: 'x' }] } })
+    await Setting.create({ tenantId: tenant._id, key: 'wifi.ssid', value: 'x' })
+    for (const key of ['adminPin', 'adminPin.history', 'staffCards', 'staffPinEnabled', 'kioskPinVisible']) {
+      expect((await as(s, 'get', `/settings/${key}`)).status, key).to.equal(403)
+      expect((await as(s, 'post', '/settings', { key, value: '1' })).status, key).to.equal(403)
+      expect((await as(s, 'delete', `/settings/${key}`)).status, key).to.equal(403)
+    }
+    expect((await as(s, 'post', '/staff-cards/write')).status).to.equal(403)
+    expect((await as(s, 'post', '/staff-cards/blank', { code: '123' })).status).to.equal(403)
+    expect((await as(s, 'get', '/settings')).body.map((r) => r.key)).to.not.include('staffCards')
+    expect((await as(k, 'get', '/settings')).body.map((r) => r.key)).to.deep.equal(['staffCards'])
+    expect((await as(k, 'get', '/settings/staffCards')).status).to.equal(200)
+    expect((await as(k, 'post', '/settings', { key: 'adminPin', value: '4821' })).status).to.equal(200)
+    expect((await as(k, 'post', '/settings', { key: 'wifi.ssid', value: 'y' })).status).to.equal(403)
+    expect((await as(k, 'get', '/settings/wifi.ssid')).status).to.equal(403)
   })
 
   it('someone with `users` who is not an admin cannot escalate', async () => {

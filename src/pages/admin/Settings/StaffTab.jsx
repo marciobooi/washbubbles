@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { useAuth } from '@/context/AuthContext'
 import { CARD_PERMISSIONS, CARD_ROLES } from '@/lib/permissions'
 import api from '@/services/api'
 import Modal from '@/components/ui/Modal'
@@ -21,6 +22,7 @@ function Switch({ checked, onChange, disabled, label }) {
 }
 
 export default function StaffTab() {
+  const { can } = useAuth() // `staff`: PIN and master cards; `settings`: the screen lock
   const [adminPin, setAdminPin] = useState('')
   const [pinIsSet, setPinIsSet] = useState(false) // the PIN itself is never sent back: only whether one exists
   const [pinAge, setPinAge] = useState(null) // { setAt, expiresAt, expired, daysLeft }: a staff PIN is renewed every Monday
@@ -192,6 +194,7 @@ export default function StaffTab() {
         <CardDescription>PIN de staff e bloqueio de ecrã do quiosque durante manutenção</CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
+        {can('staff') && <>
         <div className="flex items-start justify-between gap-4 max-w-xl">
           <div>
             <div className="font-medium text-sm">Entrar com PIN</div>
@@ -290,7 +293,9 @@ export default function StaffTab() {
           )}
         </div>
 
-        <div className="border-t pt-4 flex items-start justify-between gap-4 max-w-xl">
+        </>}
+
+        {can('settings') && (<div className="border-t pt-4 flex items-start justify-between gap-4 max-w-xl">
           <div>
             <div className="font-medium text-sm">Bloqueio de ecrã do quiosque</div>
             <p className="text-xs text-muted-foreground mt-1">
@@ -313,7 +318,7 @@ export default function StaffTab() {
                 ${kioskLockEnabled ? 'translate-x-6' : 'translate-x-1'}`}
             />
           </button>
-        </div>
+        </div>)}
       </CardContent>
       <Modal open={Boolean(access)} onClose={() => setAccess(null)} title={access ? `Permissões: ${access.label || access.code}` : ''} maxWidth="36rem" titleRow>
         {access && (

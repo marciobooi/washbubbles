@@ -34,7 +34,7 @@ const navItems = [
   { id: 'transactions', title: 'Transacções', url: '/admin/transactions', Icon: CreditCard, perm: 'transactions.view' },
   { id: 'day-close', title: 'Fecho de Dia', url: '/admin/day-close', Icon: Banknote, perm: 'cash.view' },
   { id: 'website', title: 'Website', url: '/admin/website', Icon: Globe, perm: 'website' },
-  { id: 'settings', title: 'Definições', url: '/admin/settings', Icon: Settings, perm: 'settings' },
+  { id: 'settings', title: 'Definições', url: '/admin/settings', Icon: Settings, perm: ['settings', 'staff'] },
   { id: 'audit-log', title: 'Auditoria', url: '/admin/audit-log', Icon: ScrollText, perm: 'audit' },
   { id: 'tenants', title: 'Lojas', url: '/admin/tenants', Icon: Users, roles: ['SUPERADMIN'] },
 ]
@@ -60,7 +60,7 @@ export function AppSidebar(props) {
   // have failed (or nothing is configured) the plain gradient mark is shown. Each source is tried once.
   const [failedLogos, setFailedLogos] = React.useState([])
   const logoSrc = [branding?.logo].find((u) => u && !failedLogos.includes(u))
-  const visibleRoles = (i) => (i.roles ? i.roles.includes(role) : can(i.perm))
+  const visibleRoles = (i) => (i.roles ? i.roles.includes(role) : can(...[].concat(i.perm)))
 
   const itemsById = new Map(navItems.map((i) => [i.id, i]))
 

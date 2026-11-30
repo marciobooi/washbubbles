@@ -58,8 +58,11 @@ router.use(requireDashboardUser)
 
 // The only settings the Website screen reads and writes: a `website` user gets these and nothing else.
 const WEBSITE_SETTINGS = new Set(['banners', 'branding.companyName', 'branding.logo', 'branding.primaryColor', 'branding.accentColor', 'landingPage.content', 'legal.info'])
+// The staff PIN and the master cards open everything on the kiosk: their own permission, `settings` alone does not reach them.
+const isStaffKey = (key) => /^(adminPin($|\.)|staffCards$|staffPinEnabled$|kioskPinVisible$)/.test(String(key))
 function requireSettingKey(req, res, next) {
   const key = req.params.key ?? req.body?.key
+  if (isStaffKey(key)) return hasPerm(req.userModel, 'staff') ? next() : res.status(403).json({ error: 'Forbidden' })
   if (hasPerm(req.userModel, 'settings') || (hasPerm(req.userModel, 'website') && WEBSITE_SETTINGS.has(key))) return next()
   res.status(403).json({ error: 'Forbidden' })
 }
@@ -843,14 +846,15 @@ router.delete('/landing/glossary', requirePerm('website'), async (req, res) => {
 })
 
 // Settings (simple key/value store)
-router.get('/settings', requirePerm('settings', 'website'), async (req, res) => {
+router.get('/settings', requirePerm('settings', 'website', 'staff'), async (req, res) => {
   const SettingT = withTenant(Setting, req)
   // sync.* are this shop's private settings (a key waiting for the connection): never listed. Secrets are listed as set / not set,
   // never with their value (the screen that edits one reads it on its own, see GET /settings/:key).
   const SECRET_SETTINGS = new Set(['adminPin', 'adminPin.history', 'payments.mbway.apiKey', 'shopmail.account', 'invoicing.config'])
   const list = (await SettingT.find().lean())
     .filter((s) => !String(s.key).startsWith('sync.'))
-    .filter((s) => hasPerm(req.userModel, 'settings') || WEBSITE_SETTINGS.has(s.key))
+    .filter((s) => (isStaffKey(s.key) ? hasPerm(req.userModel, 'staff')
+      : hasPerm(req.userModel, 'settings') || (hasPerm(req.userModel, 'website') && WEBSITE_SETTINGS.has(s.key))))
     .map((s) => (SECRET_SETTINGS.has(s.key) ? { ...s, value: s.value ? '••••••' : s.value } : s))
   res.json(list)
 })
@@ -869,7 +873,7 @@ router.post('/ws/clients/disconnect', requirePerm('settings'), async (req, res) 
   res.json({ success: true })
 })
 
-router.get('/settings/:key', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
+router.get('/settings/:key', requirePerm('settings', 'website', 'staff'), requireSettingKey, async (req, res) => {
   if (req.params.key === 'invoicing.config') return res.json({ key: req.params.key, value: null }) // see /invoicing
   if (req.params.key === 'shopmail.account') return res.json({ key: req.params.key, value: null }) // see /shop-mail
   if (String(req.params.key).startsWith('sync.')) return res.json({ key: req.params.key, value: null })
@@ -1005,7 +1009,7 @@ router.post('/invoicing/retry/:id', requirePerm('settings'), invoicingRoute(asyn
   res.json(await invoicingState(inv, req.tenantId))
 }))
 
-router.post('/settings', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
+router.post('/settings', requirePerm('settings', 'website', 'staff'), requireSettingKey, async (req, res) => {
   const { key, value } = req.body
   if (!key || typeof key !== 'string' || key.length > 100) return res.status(400).json({ error: 'Missing key' })
   // sync.* is the link between the shop and the central server (keys, pending key changes): written by the server itself, never from this form.
@@ -1201,7 +1205,7 @@ router.post('/settings/banner-image', requirePerm('website'), (req, res) => {
   })
 })
 
-router.delete('/settings/:key', requirePerm('settings', 'website'), requireSettingKey, async (req, res) => {
+router.delete('/settings/:key', requirePerm('settings', 'website', 'staff'), requireSettingKey, async (req, res) => {
   await withTenant(Setting, req).findOneAndDelete({ key: req.params.key })
   logAction(req, 'setting.delete', 'Setting', req.params.key)
   res.json({ success: true })
@@ -1877,7 +1881,7 @@ router.post('/cards/blank-reader', requirePerm('cards.edit'), async (req, res) =
 
 // POST /admin/staff-cards/write — write a MASTER card: a blank card in the reader gets a code of its own, returned here so the admin can add it
 // to the list. On the shop PC it runs here (up to 45 s waiting for the card); on the central server it is queued for the shop.
-router.post('/staff-cards/write', requirePerm('settings'), async (req, res) => {
+router.post('/staff-cards/write', requirePerm('staff'), async (req, res) => {
   const { default: coinMachine } = await import('../services/coinMachine.js')
   if (coinMachine.running) {
     try {
@@ -1896,7 +1900,7 @@ router.post('/staff-cards/write', requirePerm('settings'), async (req, res) => {
 })
 
 // POST /admin/staff-cards/blank { code } — wipe a master card in the reader back to a blank card (only that card; nothing else is wiped).
-router.post('/staff-cards/blank', requirePerm('settings'), async (req, res) => {
+router.post('/staff-cards/blank', requirePerm('staff'), async (req, res) => {
   const code = String(req.body?.code || '').trim()
   if (!code) return res.status(400).json({ error: 'Falta o número do cartão' })
   const { default: coinMachine } = await import('../services/coinMachine.js')
@@ -1917,10 +1921,12 @@ router.post('/staff-cards/blank', requirePerm('settings'), async (req, res) => {
 })
 
 // GET /admin/commands/:id — state and result of a command queued for the shop.
-router.get('/commands/:id', requirePerm('cash.manage', 'operations', 'settings', 'cards.edit', 'transactions.refund'), async (req, res) => {
+router.get('/commands/:id', requirePerm('cash.manage', 'operations', 'settings', 'staff', 'cards.edit', 'transactions.refund'), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ error: 'Invalid id' })
   const c = await withTenant(SyncCommand, req).findById(req.params.id).lean()
   if (!c) return res.status(404).json({ error: 'Command not found' })
+  // the result of writing a master card is that card's code
+  if (/_staff_card$/.test(c.type) && !hasPerm(req.userModel, 'staff')) return res.status(403).json({ error: 'Forbidden' })
   res.json({ status: c.status, error: c.error, result: c.result, type: c.type })
 })
 

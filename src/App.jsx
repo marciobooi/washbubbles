@@ -758,7 +758,7 @@ function AppInner() {
             <Route path="transactions" element={<RequireAdmin perm="transactions.view"><AdminTransactions /></RequireAdmin>} />
             <Route path="day-close" element={<RequireAdmin perm="cash.view"><AdminDayClose /></RequireAdmin>} />
             <Route path="operations" element={<RequireAdmin perm="operations"><AdminOperations /></RequireAdmin>} />
-            <Route path="settings" element={<RequireAdmin perm="settings"><AdminSettings key="system" scope="system" /></RequireAdmin>} />
+            <Route path="settings" element={<RequireAdmin perm={['settings', 'staff']}><AdminSettings key="system" scope="system" /></RequireAdmin>} />
             <Route path="campaigns" element={<Navigate to="/admin/coupons" replace />} />
             <Route path="website" element={<RequireAdmin perm="website"><AdminSettings key="website" scope="website" /></RequireAdmin>} />
             <Route path="audit-log" element={<RequireAdmin perm="audit"><AdminAuditLog /></RequireAdmin>} />

@@ -21,7 +21,7 @@ export default function RequireAdmin({ children, perm, roles = DASHBOARD_ROLES }
   }
 
   if (!roles.includes(role)) return <Navigate to="/admin/login" replace />
-  if (perm && !can(perm)) return <Navigate to={homePath(can)} replace />
+  if (perm && !can(...[].concat(perm))) return <Navigate to={homePath(can)} replace />
 
   return children
 }

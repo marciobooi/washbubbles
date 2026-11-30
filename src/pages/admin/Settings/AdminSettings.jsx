@@ -37,7 +37,8 @@ const TABS = [
 export default function AdminSettings({ scope = 'website' }) {
   // the raw settings editor is not for someone who only has the website
   const { can } = useAuth()
-  const tabs = TABS.filter((t) => t.scope === scope && (t.id !== 'advanced' || can('settings')))
+  const tabs = TABS.filter((t) => t.scope === scope && (t.id !== 'advanced' || can('settings'))
+    && (scope !== 'system' || can(t.id === 'staff' ? 'staff' : 'settings') || (t.id === 'staff' && can('settings'))))
   const [activeTabRaw, setActiveTab] = useState(tabs[0].id)
   // never show a tab that belongs to the other page (the same component serves both menu entries)
   const activeTab = tabs.some((t) => t.id === activeTabRaw) ? activeTabRaw : tabs[0].id
