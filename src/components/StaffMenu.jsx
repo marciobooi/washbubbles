@@ -162,6 +162,7 @@ export default function StaffMenu() {
       {showPinPrompt && (
         <Modal open={showPinPrompt} onClose={closeAll} title="Área de Staff">
           <div className="space-y-4">
+            <h3 className="m-0 flex h-12 items-center pr-16 text-xl font-bold text-neutral-800">Área de Staff</h3>
             <p className="text-sm text-neutral-600">{pinEnabled ? 'Introduza o PIN de staff para continuar.' : 'Ponha o cartão-mestre no leitor para entrar.'}</p>
             {pinEnabled && <input
               type={pinVisible ? 'text' : 'password'}
@@ -192,6 +193,7 @@ export default function StaffMenu() {
       {showChooser && (
         <Modal open={showChooser} onClose={closeAll} title="Área de Staff">
           <div className="space-y-3">
+            <h3 className="m-0 flex h-12 items-center pr-16 text-xl font-bold text-neutral-800">Área de Staff</h3>
             {allow('cash') && (
             <button
               onClick={() => { setShowChooser(false); setShowDayClose(true) }}
@@ -282,6 +284,7 @@ export default function StaffMenu() {
       {showKey && (
         <Modal open={showKey} onClose={() => { setShowKey(false); setVerifiedPin(null) }} title="Chave do servidor">
           <div className="space-y-4">
+            <h3 className="m-0 flex h-12 items-center pr-16 text-xl font-bold text-neutral-800">Chave do servidor</h3>
             {keyResult?.ok ? (
               <>
                 <div className="text-lg font-semibold text-teal-700">{keyResult.text}</div>
@@ -319,6 +322,7 @@ export default function StaffMenu() {
 
       {showGift && (
         <Modal open={showGift} onClose={() => { setShowGift(false); setVerifiedPin(null) }} title="Cartão de oferta">
+          <h3 className="m-0 mb-3 flex h-12 items-center pr-16 text-xl font-bold text-neutral-800">Cartão de oferta</h3>
           {giftResult?.ok ? (
             <div className="space-y-4 text-center">
               <div className="text-lg font-semibold text-teal-700">{giftResult.text}</div>
