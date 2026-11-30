@@ -54,30 +54,26 @@ async function call(cfg, method, path, body, fetchImpl) {
 /** Body of POST /commercial_sales_documents for one queued invoice. */
 export function documentBody(inv, cfg, parent) {
   const rate = Number(cfg.vatRate) || 23
+  // v1 takes flat JSON (the data/attributes envelope is the previous API version).
   return {
-    data: {
-      type: 'commercial_sales_documents',
-      attributes: {
-        document_type: inv.kind,
-        date: new Date(inv.saleDate || Date.now()).toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' }),
-        ...(cfg.series ? { document_series_prefix: cfg.series } : {}),
-        customer_business_name: 'Consumidor Final',
-        ...(inv.nif ? { customer_tax_registration_number: inv.nif, customer_business_name: `Cliente ${inv.nif}` } : {}),
-        vat_included_prices: true,
-        payment_mechanism: inv.method === 'mbway' ? 'MB' : 'NU',
-        external_reference: inv.batchId || inv.key,
-        ...(parent ? { parent_documents_ids: [parent.docId], parent_document_reference: parent.docNo } : {}),
-        lines: [{
-          item_type: 'Service',
-          ...(cfg.itemCode ? { item_code: cfg.itemCode } : {}),
-          description: inv.description || 'Serviços de lavandaria',
-          quantity: 1,
-          unit_price: inv.amount,
-          tax_percentage: rate,
-          tax_country_region: 'PT',
-        }],
-      },
-    },
+    document_type: inv.kind,
+    date: new Date(inv.saleDate || Date.now()).toLocaleDateString('en-CA', { timeZone: 'Europe/Lisbon' }),
+    ...(cfg.series ? { document_series_prefix: cfg.series } : {}),
+    customer_business_name: 'Consumidor Final',
+    ...(inv.nif ? { customer_tax_registration_number: inv.nif, customer_business_name: `Cliente ${inv.nif}` } : {}),
+    vat_included_prices: true,
+    payment_mechanism: inv.method === 'mbway' ? 'MB' : 'MO',
+    external_reference: inv.batchId || inv.key,
+    ...(parent ? { parent_documents_ids: [parent.docId], parent_document_reference: parent.docNo } : {}),
+    lines: [{
+      item_type: 'Service',
+      ...(cfg.itemCode ? { item_code: cfg.itemCode } : {}),
+      description: inv.description || 'Serviços de lavandaria',
+      quantity: 1,
+      unit_price: inv.amount,
+      tax_percentage: rate,
+      tax_country_region: 'PT',
+    }],
   }
 }
 

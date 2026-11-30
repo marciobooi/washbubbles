@@ -21,7 +21,7 @@ function mockToc() {
     if (url.endsWith('/commercial_sales_documents')) {
       if (m.mode === 'refuse') return json(422, { errors: ['x'] })
       if (m.mode === 'lost') throw new Error('socket hang up')
-      m.docs.push(JSON.parse(opts.body).data.attributes)
+      m.docs.push(JSON.parse(opts.body))
       return json(201, { data: { id: String(m.docs.length), attributes: { document_no: `FR 2026/${m.docs.length}` } } })
     }
     return json(200, { success: true })
@@ -85,6 +85,10 @@ describe('Invoicing (TOC Online, mocked)', function () {
     expect(toc.docs).to.have.length(54)
     expect(Math.round(toc.docs.reduce((t, d) => t + d.lines[0].unit_price, 0) * 100)).to.equal(23500)
     expect(toc.docs.every((d) => d.document_type === 'FR' && d.vat_included_prices && d.lines[0].tax_percentage === 23)).to.equal(true)
+    // flat body; cash = MO, MB WAY = MB
+    expect(toc.docs.some((d) => 'data' in d)).to.equal(false)
+    expect(toc.docs.filter((d) => d.payment_mechanism === 'MB')).to.have.length(6)
+    expect(toc.docs.filter((d) => d.payment_mechanism === 'MO')).to.have.length(48)
   })
 
   it('never invoices sales from before it was switched on', async () => {
