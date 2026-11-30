@@ -121,12 +121,14 @@ export default function StaffTab() {
 
   async function loadStaffSettings() {
     try {
-      const pin = await api.getSetting('adminPin').catch(() => null)
-      const lockEnabled = await api.getSetting('kioskLockEnabled').catch(() => null)
-      const pv = await api.getSetting('kioskPinVisible').catch(() => null)
-      const sc = await api.getSetting('staffCards').catch(() => null)
+      // ask only for what this user may read (the server answers 403 to the rest)
+      const get = (key, perm) => (can(perm) ? api.getSetting(key).catch(() => null) : null)
+      const pin = await get('adminPin', 'staff')
+      const lockEnabled = await get('kioskLockEnabled', 'settings')
+      const pv = await get('kioskPinVisible', 'staff')
+      const sc = await get('staffCards', 'staff')
       setPinVisible(Boolean(pv && pv.value))
-      const pe = await api.getSetting('staffPinEnabled').catch(() => null)
+      const pe = await get('staffPinEnabled', 'staff')
       setPinEnabled(pe?.value !== false)
       setCards({ enabled: Boolean(sc?.value?.enabled), cards: Array.isArray(sc?.value?.cards) ? sc.value.cards : [] })
       setAdminPin('')
