@@ -116,7 +116,7 @@ function KioskKeyModal({ keyTarget, newKey, rotating, onCloseKeyTarget, onCloseN
     return (
       <Modal open={true} onClose={onCloseKeyTarget} title="Gerar nova chave do quiosque">
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold m-0">Gerar nova chave do quiosque?</h3>
+          <h3 className="text-lg font-semibold m-0 flex min-h-12 items-center pr-14">Gerar nova chave do quiosque?</h3>
           <p className="text-sm text-neutral-600 m-0">
             É a chave com que a loja fala com este servidor. A chave atual <strong>continua a funcionar</strong> até a nova ser usada pela primeira vez, por isso a loja não fica sem ligação.
             Depois de gerada, introduza-a no quiosque (engrenagem → PIN → <em>Chave do servidor</em>). Quando a loja a usar pela primeira vez, a antiga deixa de funcionar.
@@ -134,7 +134,7 @@ function KioskKeyModal({ keyTarget, newKey, rotating, onCloseKeyTarget, onCloseN
     return (
       <Modal open={true} onClose={onCloseNewKey} title="Nova chave do quiosque">
         <div className="space-y-4">
-          <h3 className="text-lg font-semibold m-0">Nova chave de «{newKey.username}»</h3>
+          <h3 className="text-lg font-semibold m-0 flex min-h-12 items-center pr-14">Nova chave de «{newKey.username}»</h3>
           <p className="text-sm text-neutral-600 m-0">Copie-a agora: <strong>só aparece desta vez</strong>. No quiosque: engrenagem → PIN → <em>Chave do servidor</em> → escreva-a (os traços são opcionais).</p>
           <div className="flex items-center gap-2">
             <code className="flex-1 rounded-xl border bg-neutral-50 px-4 py-3 text-lg font-bold tracking-wider text-center select-all">{newKey.key}</code>
