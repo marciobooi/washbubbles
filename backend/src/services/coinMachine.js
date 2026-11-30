@@ -1588,9 +1588,10 @@ class CoinMachine extends EventEmitter {
 
   /** Wipe the card at the reader and forget it here (its sales stay: that money really came in). */
   /**
-   * Write a MASTER card: a blank card put in the reader gets a new code of its own (and no balance). The admin then adds the code to the
-   * list (Definições > Quiosque); from then on that card opens the staff area (see services/staffCards.js). Only a BLANK card is written:
-   * a customer's card is never overwritten.
+   * Write a MASTER card: the card's code is its CHIP's own id, which is what the reader reports on every insert (write-card cannot
+   * change it, 2026-11-27: an invented code never matched). The admin adds that code to the list (Definições > Quiosque); from then on
+   * the card opens the staff area (see services/staffCards.js). Only a BLANK card, or one already written as a master card with no
+   * money, is written: a customer's card is never overwritten.
    */
   async writeStaffCard() {
     if (this.staffWriting) throw new Error('Já há um cartão-mestre a ser gravado')
@@ -1602,14 +1603,13 @@ class CoinMachine extends EventEmitter {
       while (!this.middleware.lastCard && Date.now() < until) await new Promise((r) => setTimeout(r, 500))
       const present = this.middleware.lastCard
       if (!present) throw new Error('Não há nenhum cartão no leitor. Ponha um cartão em branco e tente outra vez.')
-      if (!isBlankCard(present)) throw new Error('O cartão no leitor já tem dados (pode ser de um cliente). Use um cartão em branco.')
-      const crypto = (await import('crypto')).default
-      let code = ''
-      for (let i = 0; i < 10 && !code; i++) {
-        const c = String(crypto.randomInt(1000000000, 10000000000))
-        if (!(await Card.findOne(this.scoped({ code: c })).lean())) code = c
-      }
-      if (!code) throw new Error('Não foi possível criar um número de cartão')
+      const noMoney = !(Number(present.balance) > 0)
+      const oldMaster = String(present.admin) !== 'true' && present.name === 'Cartão-mestre' && noMoney
+      if (!isBlankCard(present) && !oldMaster) throw new Error('O cartão no leitor já tem dados (pode ser de um cliente). Use um cartão em branco.')
+      const code = String(present.cardId ?? '').trim()
+      if (!code) throw new Error('O leitor não deu o número deste cartão. Retire-o e tente outra vez.')
+      // A wiped chip can still be a customer's card with money on our record: that one is not for staff.
+      if (await Card.exists(this.scoped({ code, balance: { $gt: 0 } }))) throw new Error('Este cartão é de um cliente e tem saldo. Use outro cartão.')
       this.staffCodesIgnored = this.staffCodesIgnored || new Map()
       this.staffCodesIgnored.set(code, Date.now() + 3 * 60_000)
       await this.middleware.writeCardData(reader._id, { code, balance: 0, name: 'Cartão-mestre' })

@@ -324,7 +324,7 @@ describe('Audit 2026-11', function () {
       expect((await tryPin(`card:${other}`)).status).to.equal(401)
     })
 
-    it('writing a master card: a blank card gets a new code; a card with data is refused and nothing is written; a master card at the reader never reaches the customer path', async () => {
+    it('writing a master card: the code is the chip\'s own id; a customer card is refused and nothing is written; a master card at the reader never reaches the customer path', async () => {
       const Peripheral = (await import('../src/models/peripheral.js')).default
       const reader = await Peripheral.create({ tenantId: tenant._id, name: 'rfid', type: 'rfid_reader', enabled: true, port: 'COM9' })
       const mw = coinMachine.middleware
@@ -338,9 +338,19 @@ describe('Audit 2026-11', function () {
         await coinMachine.writeStaffCard().catch((e) => { err = e })
         expect(err?.message).to.match(/já tem dados/)
         expect(writes).to.have.length(0)
-        mw.lastCard = { new: 'true', cardId: '', name: '', nif: '', balance: '' }
+        // a wiped chip whose record still holds money is a customer's too
+        await Card.create({ tenantId: tenant._id, code: '5550002222', balance: 5, status: 'active' })
+        mw.lastCard = { cardId: '5550002222', name: '', nif: '', balance: '' }
+        await coinMachine.writeStaffCard().catch((e) => { err = e })
+        expect(err?.message).to.match(/tem saldo/)
+        expect(writes).to.have.length(0)
+        // a card already written as a master card (random code era) can be registered again, by its chip id
+        mw.lastCard = { new: 'false', cardId: '-637069136', name: 'Cartão-mestre', nif: '', balance: '0' }
+        expect((await coinMachine.writeStaffCard()).code).to.equal('-637069136')
+        writes.length = 0
+        mw.lastCard = { new: 'true', cardId: '1489282492', name: '', nif: '', balance: '' }
         const r = await coinMachine.writeStaffCard()
-        expect(r.code).to.match(/^\d{10}$/)
+        expect(r.code).to.equal('1489282492')
         expect(writes).to.have.length(1)
         expect(writes[0]).to.include({ code: r.code, balance: 0 })
         // the card was written but is not in the list yet: it is still never registered as a customer card
