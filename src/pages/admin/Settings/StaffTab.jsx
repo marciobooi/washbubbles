@@ -1,12 +1,15 @@
 import React, { useEffect, useState } from 'react'
 import { CARD_PERMISSIONS, CARD_ROLES } from '@/lib/permissions'
 import api from '@/services/api'
+import Modal from '@/components/ui/Modal'
 import { toast } from '@/components/ui/Toast'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { ShieldCheck, Trash2, Plus, Eraser } from 'lucide-react'
+
+const ALL_CARD_PERMISSIONS = CARD_PERMISSIONS.map(([p]) => p)
 
 function Switch({ checked, onChange, disabled, label }) {
   return (
@@ -45,6 +48,12 @@ export default function StaffTab() {
   }
   // permissions null = the card does everything
   const setCardAccess = (code, role, permissions) => saveCards({ ...cards, cards: cards.cards.map((c) => (c.code !== code ? c : { code: c.code, label: c.label, ...(permissions ? { role, permissions } : {}) })) }, 'Acesso do cartão guardado')
+  const [access, setAccess] = useState(null) // the card being edited in the permissions popup
+  function saveAccess(e) {
+    e.preventDefault()
+    setCardAccess(access.code, access.role, CARD_ROLES[access.role][1] === null ? null : access.permissions)
+    setAccess(null)
+  }
   const [writing, setWriting] = useState(false)
   // a command asked of the shop PC through the central server: wait for its answer (the card has 45 s to be put in)
   async function waitForShop(r) {
@@ -257,6 +266,10 @@ export default function StaffTab() {
               {cards.cards.map((c) => (
                 <li key={c.code} className="flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-sm">
                   <div className="min-w-0"><span className="font-mono">{c.code}</span>{c.label && <span className="ml-2 text-muted-foreground">{c.label}</span>}</div>
+                  <Button type="button" size="sm" variant="outline" className="ml-auto" disabled={savingCards} aria-label={`Permissões do cartão ${c.label || c.code}`}
+                    onClick={() => setAccess({ code: c.code, label: c.label, role: c.permissions ? (c.role || 'CUSTOM') : 'ADMIN', permissions: c.permissions || ALL_CARD_PERMISSIONS })}>
+                    <ShieldCheck className="h-4 w-4" /> Permissões
+                  </Button>
                   <Button type="button" size="sm" variant="ghost" disabled={savingCards || writing} onClick={() => eraseCard(c)} title="Apagar o cartão (fica em branco) e tirar da lista" aria-label={`Apagar o cartão ${c.code}`}>
                     <Eraser className="h-4 w-4" />
                   </Button>
@@ -264,21 +277,6 @@ export default function StaffTab() {
                     onClick={() => { if (window.confirm(`Remover o cartão ${c.code}? Deixa de abrir a área de staff.`)) saveCards({ ...cards, cards: cards.cards.filter((x) => x.code !== c.code) }, 'Cartão-mestre removido') }}>
                     <Trash2 className="h-4 w-4" />
                   </Button>
-                  <div className="basis-full flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                    <label className="flex items-center gap-2">Role
-                      <select className="rounded-lg border px-2 py-1" disabled={savingCards} value={c.permissions ? (c.role || 'CUSTOM') : 'ADMIN'}
-                        onChange={(e) => setCardAccess(c.code, e.target.value, CARD_ROLES[e.target.value][1] === null ? null : e.target.value === 'CUSTOM' ? (c.permissions || CARD_PERMISSIONS.map(([p]) => p)) : CARD_ROLES[e.target.value][1])}>
-                        {Object.entries(CARD_ROLES).map(([v, [label]]) => <option key={v} value={v}>{label}</option>)}
-                      </select>
-                    </label>
-                    {CARD_PERMISSIONS.map(([p, label]) => (
-                      <label key={p} className="flex items-center gap-1.5">
-                        <input type="checkbox" disabled={savingCards} checked={!c.permissions || c.permissions.includes(p)}
-                          onChange={() => { const now = c.permissions || CARD_PERMISSIONS.map(([x]) => x); setCardAccess(c.code, 'CUSTOM', now.includes(p) ? now.filter((x) => x !== p) : [...now, p]) }} />
-                        {label}
-                      </label>
-                    ))}
-                  </div>
                 </li>
               ))}
             </ul>
@@ -317,6 +315,31 @@ export default function StaffTab() {
           </button>
         </div>
       </CardContent>
+      <Modal open={Boolean(access)} onClose={() => setAccess(null)} title={access ? `Permissões: ${access.label || access.code}` : ''} maxWidth="36rem" titleRow>
+        {access && (
+          <form onSubmit={saveAccess} className="space-y-4 text-sm">
+            <label className="flex items-center gap-2">Role
+              <select className="rounded-lg border px-2 py-1" value={access.role}
+                onChange={(e) => { const role = e.target.value; setAccess({ ...access, role, permissions: role === 'CUSTOM' ? access.permissions : CARD_ROLES[role][1] || ALL_CARD_PERMISSIONS }) }}>
+                {Object.entries(CARD_ROLES).map(([v, [label]]) => <option key={v} value={v}>{label}</option>)}
+              </select>
+            </label>
+            <div className="grid gap-3 sm:grid-cols-2 border-y py-4">
+              {CARD_PERMISSIONS.map(([p, label]) => (
+                <label key={p} className="flex items-center gap-2">
+                  <input type="checkbox" className="h-4 w-4 shrink-0" checked={access.permissions.includes(p)}
+                    onChange={() => setAccess({ ...access, role: 'CUSTOM', permissions: access.permissions.includes(p) ? access.permissions.filter((x) => x !== p) : [...access.permissions, p] })} />
+                  {label}
+                </label>
+              ))}
+            </div>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={() => setAccess(null)}>Cancelar</Button>
+              <Button type="submit" disabled={savingCards}>Guardar</Button>
+            </div>
+          </form>
+        )}
+      </Modal>
     </Card>
   )
 }
