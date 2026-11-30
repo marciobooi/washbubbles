@@ -19,7 +19,7 @@ describe('Daily copy of the data, kept on the shop PC and on the central server'
     Card = (await import('../src/models/card.js')).default
     Sale = (await import('../src/models/sale.js')).default
     Tenant = (await import('../src/models/tenant.js')).default
-    server = app.listen(0)
+    await new Promise((r) => { server = app.listen(0, '127.0.0.1', r) })
     url = `http://127.0.0.1:${server.address().port}/api`
     savedDir = process.env.BACKUP_DIR
   })

@@ -4,6 +4,14 @@ import bcrypt from 'bcryptjs'
 import express from 'express'
 import cors from 'cors'
 import jwt from 'jsonwebtoken'
+import supertest from 'supertest'
+
+// supertest listens on every address (::) but connects to 127.0.0.1. Another program on this machine may hold that very
+// port on 127.0.0.1 (editors, agents) and then it answers instead of our app: a random 404 in a random test. [::1] reaches ours.
+const serverAddress = supertest.Test.prototype.serverAddress
+supertest.Test.prototype.serverAddress = function (app, path) {
+  return serverAddress.call(this, app, path).replace('//127.0.0.1:', '//[::1]:')
+}
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret'
 // Machine activations are spaced out on real hardware; tests do not wait for that pause.
