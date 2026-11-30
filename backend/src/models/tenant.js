@@ -1,8 +1,11 @@
 import mongoose from 'mongoose'
+import { KIOSK_TYPE_VALUES, DEFAULT_KIOSK_TYPE } from '../utils/kioskTypes.js'
 
 const tenantSchema = new mongoose.Schema({
   name: { type: String, required: true },
   slug: { type: String, required: true, unique: true },
+  // What the shop's kiosk serves. Chosen at creation, never changed; shops from before this field are laundries.
+  type: { type: String, enum: KIOSK_TYPE_VALUES, default: DEFAULT_KIOSK_TYPE, immutable: true },
   metadata: { type: mongoose.Schema.Types.Mixed, default: {} },
   // Public site addresses of this shop (marcioslvinc.ro, www.marcioslvinc.ro). An address belongs to exactly ONE shop.
   domains: { type: [String], default: [] },

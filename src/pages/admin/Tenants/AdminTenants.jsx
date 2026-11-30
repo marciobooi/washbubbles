@@ -26,6 +26,8 @@ const DOMAIN_LABEL = {
 }
 const errText = (err, fallback) => err?.body?.error || err?.message || fallback
 
+const EMPTY_FORM = { name: '', type: 'laundry', domains: '', customerEmail: '', adminUsername: '' }
+
 export default function AdminTenants() {
   const { selectTenant, refreshTenants } = useTenant()
   const navigate = useNavigate()
@@ -46,7 +48,7 @@ export default function AdminTenants() {
 
   // ---- create ----
   const [createOpen, setCreateOpen] = useState(false)
-  const [form, setForm] = useState({ name: '', domains: '', customerEmail: '', adminUsername: '' })
+  const [form, setForm] = useState(EMPTY_FORM)
   const [created, setCreated] = useState(null)
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }))
 
@@ -56,7 +58,7 @@ export default function AdminTenants() {
     try {
       const r = await api.request('/admin/stores', { method: 'POST', json: form, expect: 'json' })
       setCreated(r)
-      setForm({ name: '', domains: '', customerEmail: '', adminUsername: '' })
+      setForm(EMPTY_FORM)
       load(); refreshTenants()
     } catch (err) {
       toast({ title: errText(err, 'Não foi possível criar a loja'), variant: 'destructive' })
@@ -206,6 +208,7 @@ export default function AdminTenants() {
             <form onSubmit={create} className="space-y-3">
               <p className="text-sm text-neutral-600">A loja começa <b>vazia</b> (nada é copiado de outra). O cliente recebe um email com a ligação para definir a palavra-passe e as instruções para ligar o endereço do site.</p>
               <div><label className="text-sm font-medium">Nome da loja *</label><input className="border p-2 rounded mt-1 w-full" value={form.name} onChange={set('name')} autoFocus required /></div>
+              <div><label className="text-sm font-medium" htmlFor="store-type">Tipo de quiosque *</label><select id="store-type" className="border p-2 rounded mt-1 w-full bg-white" value={form.type} onChange={set('type')}>{(data?.kioskTypes || []).map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}</select><p className="text-xs text-neutral-500 mt-1">Não pode ser mudado depois.</p></div>
               <div><label className="text-sm font-medium">Endereço do site</label><input className="border p-2 rounded mt-1 w-full" placeholder="www.marcioslvinc.ro" value={form.domains} onChange={set('domains')} /><p className="text-xs text-neutral-500 mt-1">Criamos também a versão sem «www». Pode ficar vazio e pôr depois.</p></div>
               <div><label className="text-sm font-medium">Email do cliente *</label><input type="email" className="border p-2 rounded mt-1 w-full" value={form.customerEmail} onChange={set('customerEmail')} required /></div>
               <div><label className="text-sm font-medium">Nome de utilizador do administrador</label><input className="border p-2 rounded mt-1 w-full" placeholder="(opcional — usamos o nome da loja)" value={form.adminUsername} onChange={set('adminUsername')} /></div>

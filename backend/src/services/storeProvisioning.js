@@ -3,6 +3,7 @@
  * e-mail that tells the customer how to point the site address at us and how to set the administrator's password.
  * DNS itself is the customer's step; the domain service on the host (scripts/domain-service.sh) does the rest once it is right.
  */
+import { parseKioskType } from '../utils/kioskTypes.js'
 import crypto from 'crypto'
 import dns from 'dns'
 import bcrypt from 'bcryptjs'
@@ -108,12 +109,14 @@ export async function sendWelcomeEmail(tenant, adminUser) {
 /**
  * @returns {{ tenant, admin, emailError }}  A thrown error carries `.status` and a message for the superadmin.
  */
-export async function createStore({ name, slug, domains, customerEmail, adminUsername }) {
+export async function createStore({ name, slug, domains, customerEmail, adminUsername, type }) {
   const fail = (status, message) => Object.assign(new Error(message), { status })
   name = String(name || '').trim()
   if (!name) throw fail(400, 'Falta o nome da loja')
   customerEmail = String(customerEmail || '').trim().toLowerCase()
   if (customerEmail && !EMAIL_RE.test(customerEmail)) throw fail(400, 'Email do cliente inválido')
+  const kioskType = parseKioskType(type)
+  if (!kioskType) throw fail(400, 'Tipo de quiosque inválido')
   const parsed = parseDomains(domains)
   if (parsed.error) throw fail(400, parsed.error)
   const list = parsed.list.length ? [...new Set(parsed.list.flatMap((h) => withWww(h)))] : []
@@ -122,7 +125,7 @@ export async function createStore({ name, slug, domains, customerEmail, adminUse
   if (slug && await Tenant.exists({ slug: base })) throw fail(409, 'Já existe uma loja com este identificador')
   const finalSlug = slug ? base : await freeSlug(base)
   const username = await freeUsername(slugify(adminUsername || '') || finalSlug)
-  const tenant = await Tenant.create({ name, slug: finalSlug, domains: list, customerEmail, domainState: { state: list.length ? 'pending_dns' : 'none', requestedAt: list.length ? new Date() : null } })
+  const tenant = await Tenant.create({ name, type: kioskType, slug: finalSlug, domains: list, customerEmail, domainState: { state: list.length ? 'pending_dns' : 'none', requestedAt: list.length ? new Date() : null } })
   resetSoleTenantCache(); resetDomainCache()
   // A password nobody knows: the administrator sets their own through the e-mailed link.
   const admin = await User.create({ tenantId: tenant._id, username, email: customerEmail || null, role: 'ADMIN', password: await bcrypt.hash(crypto.randomBytes(24).toString('hex'), 10) })

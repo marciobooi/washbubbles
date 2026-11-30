@@ -1,3 +1,4 @@
+import { DEFAULT_KIOSK_TYPE } from '../utils/kioskTypes.js'
 import { getEmailBrand } from '../services/emailBrand.js'
 import express from 'express'
 import { shopOnly } from '../middleware/shopOnly.js'
@@ -1090,6 +1091,11 @@ router.get('/card-info', async (req, res) => {
   } catch (e) {
     res.status(500).json({ error: e.message || 'Could not load card info' })
   }
+})
+
+// Public: what kind of kiosk this shop is (no resolved shop, or one from before types: laundry)
+router.get('/kiosk-info', (req, res) => {
+  res.json({ type: req.tenant?.type || DEFAULT_KIOSK_TYPE })
 })
 
 // Public: lightweight settings lookup for branding and card purchase keys (no auth)

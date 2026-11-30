@@ -1,3 +1,4 @@
+import { parseKioskType } from '../utils/kioskTypes.js'
 import { getEmailBrand } from '../services/emailBrand.js'
 import express from 'express'
 import mongoose from 'mongoose'
@@ -1211,8 +1212,10 @@ router.post('/tenants', requireSuperAdmin, async (req, res) => {
   if (existing) return res.status(400).json({ error: 'Tenant slug already exists' })
   const parsed = parseDomains(req.body.domains)
   if (parsed.error) return res.status(400).json({ error: parsed.error })
+  const type = parseKioskType(req.body.type)
+  if (!type) return res.status(400).json({ error: 'Tipo de quiosque inválido' })
   try {
-    const t = await Tenant.create({ name, slug, domains: parsed.list })
+    const t = await Tenant.create({ name, slug, type, domains: parsed.list })
     resetSoleTenantCache()
     res.json(t)
   } catch (err) {
@@ -1281,6 +1284,8 @@ router.post('/setup/tenant-complete', requireSuperAdmin, async (req, res) => {
   if (!tenant?.name || !tenant?.slug) return res.status(400).json({ error: 'Missing tenant info' })
   if (!admin?.username || !admin?.password) return res.status(400).json({ error: 'Missing admin info' })
   if (!kiosk?.username) return res.status(400).json({ error: 'Missing kiosk username' })
+  const type = parseKioskType(tenant.type)
+  if (!type) return res.status(400).json({ error: 'Tipo de quiosque inválido' })
 
   try {
     for (const name of [admin.username, kiosk.username]) {
@@ -1289,7 +1294,7 @@ router.post('/setup/tenant-complete', requireSuperAdmin, async (req, res) => {
     // 1. Create Tenant
     const existing = await Tenant.findOne({ slug: tenant.slug })
     if (existing) return res.status(400).json({ error: 'Tenant slug already exists' })
-    const newTenant = await Tenant.create({ name: tenant.name, slug: tenant.slug })
+    const newTenant = await Tenant.create({ name: tenant.name, slug: tenant.slug, type })
     resetSoleTenantCache()
 
     // 2. Create Admin User

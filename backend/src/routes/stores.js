@@ -2,6 +2,7 @@
  * The superadmin's view of all shops: status at a glance, creating a shop in one go, re-sending the customer's e-mail,
  * checking the site address's DNS, suspending a shop. Everything here is SUPERADMIN-only and audited.
  */
+import { KIOSK_TYPES, DEFAULT_KIOSK_TYPE } from '../utils/kioskTypes.js'
 import express from 'express'
 import Tenant from '../models/tenant.js'
 import User from '../models/user.js'
@@ -70,14 +71,14 @@ router.get('/overview', async (req, res) => {
     ])
     const seen = kiosk && kiosk.lastSeen ? new Date(kiosk.lastSeen) : null
     out.push({
-      _id: t._id, name: t.name, slug: t.slug, domains: t.domains || [], status: t.status || 'active', customerEmail: t.customerEmail || '',
+      _id: t._id, name: t.name, type: t.type || DEFAULT_KIOSK_TYPE, slug: t.slug, domains: t.domains || [], status: t.status || 'active', customerEmail: t.customerEmail || '',
       domainState: t.domainState || { state: 'none' }, welcomeEmail: t.welcomeEmail || {}, createdAt: t.createdAt,
       machines, users, hasKiosk: !!kiosk, kioskLastSeen: seen, kioskOnline: !!seen && Date.now() - seen.getTime() < ONLINE_MS,
       todayRevenue: rev[0] ? Math.round(rev[0].total * 100) / 100 : 0, todaySales: rev[0] ? rev[0].n : 0,
       checklist,
     })
   }
-  res.json({ serverIp: serverIp(), stores: out })
+  res.json({ serverIp: serverIp(), kioskTypes: KIOSK_TYPES, stores: out })
 })
 
 router.post('/', async (req, res) => {
