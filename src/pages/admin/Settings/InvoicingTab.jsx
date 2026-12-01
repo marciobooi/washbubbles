@@ -49,11 +49,26 @@ export default function InvoicingTab() {
   const [loadError, setLoadError] = useState('')
   const [busy, setBusy] = useState(false)
   const set = (k, v) => setForm((f) => ({ ...f, [k]: v }))
+  const [tocItems, setTocItems] = useState([])
+  const link = (cat, code) => setForm((f) => ({
+    ...f,
+    itemCodes: { ...f.itemCodes, [cat]: code },
+    itemIds: { ...f.itemIds, [cat]: tocItems.find((i) => i.code === code)?.id || '' },
+  }))
+  async function loadItems() {
+    setBusy(true)
+    try {
+      setTocItems((await api.request('/admin/invoicing/items', { method: 'GET', expect: 'json' })).items)
+      toast({ title: 'Artigos carregados da TOC Online', variant: 'success' })
+    } catch (e) {
+      toast({ title: 'Não foi possível', description: e?.body?.error || e?.message, variant: 'destructive' })
+    } finally { setBusy(false) }
+  }
 
   function apply(state) {
     setData(state)
     const c = state.config || {}
-    setForm({ ...Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? ''])), enabled: !!c.enabled, atCommunicate: !!c.atCommunicate, clientSecret: '', atPassword: '' })
+    setForm({ ...Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? ''])), enabled: !!c.enabled, itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, atCommunicate: !!c.atCommunicate, clientSecret: '', atPassword: '' })
   }
 
   useEffect(() => {
@@ -114,6 +129,24 @@ export default function InvoicingTab() {
               <Field id="vatRate" label="IVA % (incluído)" type="number" step="0.1" {...field} />
               <Field id="series" label="Série" {...field} />
               <Field id="itemCode" label="Código do artigo" {...field} />
+            </div>
+            <div className="space-y-2">
+              <Label>Artigo TOC Online por máquina / serviço</Label>
+              <p className="text-xs text-muted-foreground">Cada fatura leva uma linha por categoria com o código escolhido; sem escolha usa o «Código do artigo». Guarde as credenciais antes de carregar.</p>
+              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={loadItems}>Carregar artigos da TOC Online</Button>
+              {(data.categories || []).map((cat) => {
+                const cur = form.itemCodes?.[cat.key] || ''
+                const opts = tocItems.some((i) => i.code === cur) || !cur ? tocItems : [{ id: form.itemIds?.[cat.key] || '', code: cur, description: '' }, ...tocItems]
+                return (
+                  <div key={cat.key} className="flex items-center gap-2">
+                    <span className="w-40 text-sm">{cat.label}</span>
+                    <select aria-label={`Artigo para ${cat.label}`} className="flex-1 h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm" value={cur} onChange={(e) => link(cat.key, e.target.value)}>
+                      <option value="">(código do artigo geral)</option>
+                      {opts.map((i) => <option key={i.code} value={i.code}>{i.code}{i.description ? ` — ${i.description}` : ''}</option>)}
+                    </select>
+                  </div>
+                )
+              })}
             </div>
             <Toggle label="Comunicar à AT (Autoridade Tributária)" checked={!!form.atCommunicate} onChange={(v) => set('atCommunicate', v)} />
             {form.atCommunicate && (

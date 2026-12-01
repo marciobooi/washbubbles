@@ -14,6 +14,7 @@ const invoiceSchema = new Schema({
   amount: { type: Number, required: true },
   method: String,
   description: String,
+  lines: [{ _id: false, category: String, description: String, amount: Number }], // per machine/service, for the TOC item of each
   saleDate: Date,
   nif: { type: String, default: '' },
   email: { type: String, default: '' },

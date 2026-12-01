@@ -40,7 +40,7 @@ async function call(cfg, method, path, body, fetchImpl) {
   const res = await fetchImpl(`${trim(cfg.apiUrl).replace(/\/api$/, '')}/api${path}`, {
     method,
     headers: { 'Content-Type': 'application/vnd.api+json', Accept: 'application/json', Authorization: `Bearer ${bearer}` },
-    body: JSON.stringify(body),
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     signal: AbortSignal.timeout(30000),
   })
   const out = await res.json().catch(() => null)
@@ -65,16 +65,37 @@ export function documentBody(inv, cfg, parent) {
     payment_mechanism: inv.method === 'mbway' ? 'TR' : 'MO',
     external_reference: inv.batchId || inv.key,
     ...(parent ? { parent_documents_ids: [parent.docId], parent_document_reference: parent.docNo } : {}),
-    lines: [{
+    lines: documentLines(inv, cfg, rate),
+  }
+}
+
+/** One line per category with the TOC item linked to it (itemCodes), falling back to the single article code. Old documents have no lines. */
+function documentLines(inv, cfg, rate) {
+  const lines = (inv.lines || []).filter((l) => l.amount > 0)
+  // NC lines are scaled by amount at creation; a mismatch would split the total wrongly, so fall back to one line
+  const ok = lines.length && Math.abs(lines.reduce((t, l) => t + l.amount, 0) - inv.amount) < 0.005
+  const src = ok ? lines : [{ category: 'default', description: inv.description || 'Serviços de lavandaria', amount: inv.amount }]
+  return src.map((l) => {
+    const code = cfg.itemCodes?.[l.category] || cfg.itemCode
+    const id = cfg.itemCodes?.[l.category] ? cfg.itemIds?.[l.category] : ''
+    return {
       item_type: 'Service',
-      ...(cfg.itemCode ? { item_code: cfg.itemCode } : {}),
-      description: inv.description || 'Serviços de lavandaria',
+      ...(id ? { item_id: Number(id) || id } : {}),
+      ...(code ? { item_code: code } : {}),
+      description: l.description || inv.description || 'Serviços de lavandaria',
       quantity: 1,
-      unit_price: inv.amount,
+      unit_price: l.amount,
       tax_percentage: rate,
       tax_country_region: 'PT',
-    }],
-  }
+    }
+  })
+}
+
+/** Services of the TOC Online company, to link each machine/service to one. */
+export async function listItems(cfg, fetchImpl = globalThis.fetch) {
+  const out = await call(cfg, 'GET', '/services?page[size]=200', undefined, fetchImpl)
+  return (out?.data || []).map((d) => ({ id: String(d.id), code: d.attributes?.item_code || '', description: d.attributes?.item_description || '', price: d.attributes?.sales_price ?? null, active: d.attributes?.is_active !== false }))
+    .filter((i) => i.code && i.active)
 }
 
 export async function createDocument(cfg, inv, parent, fetchImpl = globalThis.fetch) {

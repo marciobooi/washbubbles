@@ -946,6 +946,7 @@ const invoicingState = async (inv, tenantId) => {
   const Invoice = (await import('../models/invoice.js')).default
   return {
     config: await inv.getPublicConfig(tenantId),
+    categories: await inv.listCategories(tenantId),
     toSettle: (await inv.listToSettle(tenantId)).map((s) => ({ id: String(s._id), amount: s.amount, createdAt: s.createdAt })),
     invoices: await Invoice.find({ tenantId }).sort({ createdAt: -1 }).limit(50).lean(),
   }
@@ -957,6 +958,7 @@ router.put('/invoicing', requirePerm('settings'), invoicingRoute(async (inv, req
   logAction(req, 'invoicing.update', 'Setting', 'invoicing', { ...safe, secretChanged: !!(clientSecret || atPassword) })
   res.json(await invoicingState(inv, req.tenantId))
 }))
+router.get('/invoicing/items', requirePerm('settings'), invoicingRoute(async (inv, req, res) => res.json({ items: await inv.listTocItems(req.tenantId) })))
 router.post('/invoicing/settle/:saleId', requirePerm('settings'), invoicingRoute(async (inv, req, res) => {
   const doc = await inv.settle(req.tenantId, req.params.saleId, req.body || {})
   logAction(req, 'invoicing.settle', 'Sale', req.params.saleId, { amount: doc.amount })

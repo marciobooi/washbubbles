@@ -7,9 +7,10 @@
 import Setting from '../models/setting.js'
 import Sale from '../models/sale.js'
 import Invoice from '../models/invoice.js'
+import Machine from '../models/machine.js'
 import InvoiceRequest from '../models/invoiceRequest.js'
 import { encrypt, decrypt } from './platformSettings.js'
-import { createDocument, emailDocument, communicateToAt } from './toconline.js'
+import { createDocument, emailDocument, communicateToAt, listItems } from './toconline.js'
 import { isValidNif } from '../utils/nif.js'
 import { roundMoney } from '../utils/money.js'
 
@@ -32,7 +33,7 @@ export async function getConfig(tenantId) {
 }
 export async function getPublicConfig(tenantId) {
   const c = await rawConfig(tenantId)
-  const out = { enabled: !!c.enabled, enabledAt: c.enabledAt || null, provider: 'toconline', vatRate: c.vatRate || 23, atCommunicate: !!c.atCommunicate }
+  const out = { itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, enabled: !!c.enabled, enabledAt: c.enabledAt || null, provider: 'toconline', vatRate: c.vatRate || 23, atCommunicate: !!c.atCommunicate }
   for (const k of TEXTS) out[k] = c[k] || ''
   for (const k of SECRETS) out[`${k}Set`] = !!c[k]
   return out
@@ -48,6 +49,15 @@ export async function saveConfig(tenantId, body = {}) {
     const n = Number(body.vatRate)
     if (!Number.isFinite(n) || n <= 0 || n > 40) throw bad('Taxa de IVA inválida')
     next.vatRate = n
+  }
+  for (const k of ['itemCodes', 'itemIds']) {
+    if (body[k] === undefined) continue
+    const o = {}
+    for (const [cat, v] of Object.entries(body[k] || {})) {
+      if (!/^[a-z_]+\d*(\.\d+)?$/.test(cat) || typeof v !== 'string' && typeof v !== 'number') continue
+      if (String(v).trim()) o[cat] = String(v).trim().slice(0, 60)
+    }
+    next[k] = o
   }
   if (body.atCommunicate !== undefined) next.atCommunicate = !!body.atCommunicate
   if (body.enabled !== undefined) {
@@ -83,6 +93,45 @@ function describe(sales) {
   return [...new Set(sales.map((s) => names[s.type]))].join(' + ')
 }
 
+const kgLabel = (w) => `${String(w).replace('.', ',')}Kg`
+/** What a sale is, for the TOC item: card_purchase, recharge, wash<kg>, dry<kg>, or 'default' when the machine is unknown. */
+export function categoryOf(sale, machines) {
+  if (sale.type === 'card_purchase' || sale.type === 'recharge') return sale.type
+  const m = machines.get(String(sale.machineId))
+  return m && m.weight > 0 ? `${m.type === 'dry' ? 'dry' : 'wash'}${m.weight}` : 'default'
+}
+export function categoryLabel(cat) {
+  if (cat === 'card_purchase') return 'Compra cartão'
+  if (cat === 'recharge') return 'Carregamento cartão'
+  const m = /^(wash|dry)(.+)$/.exec(cat)
+  return m ? `${m[1] === 'dry' ? 'Secar' : 'Lavar'} ${kgLabel(m[2])}` : 'Serviços de lavandaria'
+}
+async function machineMap(tenantId) {
+  return new Map((await Machine.find({ tenantId }).select('type weight').lean()).map((m) => [String(m._id), m]))
+}
+/** One line per category; amounts are what came in minus refunds already taken off (they add up to the document). */
+export function buildLines(sales, refunds, machines) {
+  const byId = new Map(sales.map((s) => [String(s._id), s]))
+  const sums = new Map()
+  const add = (cat, v) => sums.set(cat, roundMoney((sums.get(cat) || 0) + v))
+  for (const s of sales) add(categoryOf(s, machines), s.amount)
+  for (const r of refunds) { const o = byId.get(String(r.refundOf)); if (o) add(categoryOf(o, machines), r.amount) }
+  return [...sums].filter(([, a]) => a > 0).map(([category, amount]) => ({ category, description: categoryLabel(category), amount }))
+}
+
+/** Categories that can be linked to a TOC item: the machines of the shop plus the two card ones. */
+export async function listCategories(tenantId) {
+  const cats = new Set(['card_purchase', 'recharge'])
+  for (const m of (await machineMap(tenantId)).values()) if (m.weight > 0) cats.add(`${m.type === 'dry' ? 'dry' : 'wash'}${m.weight}`)
+  return [...cats].sort((a, b) => (a.startsWith('wash') ? 0 : a.startsWith('dry') ? 1 : 2) - (b.startsWith('wash') ? 0 : b.startsWith('dry') ? 1 : 2) || a.localeCompare(b, 'en', { numeric: true })).map((key) => ({ key, label: categoryLabel(key) }))
+}
+
+export async function listTocItems(tenantId, opts = {}) {
+  const cfg = await getConfig(tenantId)
+  if (!(cfg.clientId && cfg.clientSecret && cfg.oauthUrl && cfg.apiUrl)) throw bad('Preencha e guarde Client ID, secret e os endereços primeiro')
+  return listItems(cfg, opts.fetchImpl).catch((e) => { throw bad(e.message) })
+}
+
 async function insert(doc) {
   try { return await Invoice.create(doc) } catch (e) { if (e?.code !== 11000) throw e; return null }
 }
@@ -99,6 +148,7 @@ export async function collect(tenantId, cfg, now = new Date()) {
     const k = s.batchId || String(s._id)
     groups.set(k, [...(groups.get(k) || []), s])
   }
+  const machines = await machineMap(tenantId)
   for (const [k, group] of groups) {
     const req = await InvoiceRequest.findOne({ tenantId, batchId: k }).lean()
     // _id time = when the sale reached this server (an offline shop sends old sales; the NIF follows right behind them)
@@ -110,17 +160,18 @@ export async function collect(tenantId, cfg, now = new Date()) {
     if (!(amount > 0)) continue
     await insert({
       tenantId, key: `FR:${group[0]._id}`, kind: 'FR', batchId: k, saleIds: group.map((s) => s._id), nettedRefundIds: refunds.map((r) => r._id),
-      amount, method: group[0].method, description: describe(group), saleDate: group[0].createdAt, nif: req?.nif || '', email: req?.email || '',
+      amount, method: group[0].method, description: describe(group), lines: buildLines(group, refunds, machines), saleDate: group[0].createdAt, nif: req?.nif || '', email: req?.email || '',
     })
   }
   const frs = await Invoice.find({ tenantId, kind: 'FR', status: 'issued' }).lean()
   const bySale = new Map(frs.flatMap((f) => f.saleIds.map((id) => [String(id), f])))
   const refunds = await Sale.find({ tenantId, type: 'refund', createdAt: { $gte: since }, refundOf: { $in: frs.flatMap((f) => f.saleIds) } }).lean()
+  const orig = new Map((await Sale.find({ tenantId, _id: { $in: refunds.map((r) => r.refundOf) } }).lean()).map((o) => [String(o._id), o]))
   for (const r of refunds) {
     const fr = bySale.get(String(r.refundOf))
     const amount = roundMoney(Math.abs(r.amount))
     if (!fr || !(amount > 0) || fr.nettedRefundIds.map(String).includes(String(r._id))) continue
-    await insert({ tenantId, key: `NC:${r._id}`, kind: 'NC', batchId: `NC-${r._id}`, saleIds: [r._id], parentId: fr._id, amount, method: fr.method, description: `Anulação: ${fr.description}`, saleDate: r.createdAt, nif: fr.nif, email: fr.email })
+    await insert({ tenantId, key: `NC:${r._id}`, kind: 'NC', batchId: `NC-${r._id}`, saleIds: [r._id], parentId: fr._id, amount, method: fr.method, description: `Anulação: ${fr.description}`, lines: orig.get(String(r.refundOf)) ? buildLines([orig.get(String(r.refundOf))], [], machines).map((l) => ({ ...l, amount })) : [], saleDate: r.createdAt, nif: fr.nif, email: fr.email })
   }
 }
 
@@ -177,7 +228,7 @@ export async function settle(tenantId, saleId, { nif = '', email = '' } = {}) {
   if (email && !EMAIL_RE.test(email)) throw bad('Email inválido')
   const s = (await listToSettle(tenantId)).find((x) => String(x._id) === String(saleId))
   if (!s) throw bad('Esse valor já não está por acertar')
-  const inv = await insert({ tenantId, key: `FR:${s._id}`, kind: 'FR', batchId: s.batchId || String(s._id), saleIds: [s._id], amount: roundMoney(s.amount), method: 'cash', description: describe([s]), saleDate: new Date(), nif, email })
+  const inv = await insert({ tenantId, key: `FR:${s._id}`, kind: 'FR', batchId: s.batchId || String(s._id), saleIds: [s._id], amount: roundMoney(s.amount), method: 'cash', description: describe([s]), lines: buildLines([s], [], await machineMap(tenantId)), saleDate: new Date(), nif, email })
   if (!inv) throw bad('Já foi pedido')
   return inv
 }
