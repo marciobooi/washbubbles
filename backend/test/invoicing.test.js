@@ -95,7 +95,7 @@ describe('Invoicing (TOC Online, mocked)', function () {
   it('one line per machine/service with the linked TOC item; unlinked ones use the general article code', async () => {
     const w20 = await Machine.create({ tenantId: tenant._id, name: 'L20', type: 'wash', weight: 20 })
     const d18 = await Machine.create({ tenantId: tenant._id, name: 'S18', type: 'dry', weight: 18 })
-    await request(app).put('/api/admin/invoicing').set(h()).send({ ...creds, enabled: true, itemCode: 'GERAL', itemCodes: { wash20: 'L20KG', dry18: 'S18KG', recharge: 'CARREGAMENTO' }, itemIds: { wash20: '7' } })
+    await request(app).put('/api/admin/invoicing').set(h()).send({ ...creds, enabled: true, itemCode: 'GERAL', itemCodes: { wash20: 'L20KG', dry18: 'S18KG', recharge: 'CARREGAMENTO' }, itemIds: { wash20: '7' }, itemTaxes: { wash20: 'NOR', dry18: 'RED' } })
     await sale({ batchId: 'x', machineId: w20._id, amount: 10.5 }); await sale({ batchId: 'x', machineId: d18._id, amount: 2 })
     await sale({ batchId: 'x', type: 'recharge', amount: 10 }); await sale({ batchId: 'x', type: 'card_purchase', amount: 10 })
     await run()
@@ -105,6 +105,8 @@ describe('Invoicing (TOC Online, mocked)', function () {
       ['L20KG', 10.5, 'Lavar 20Kg'], ['S18KG', 2, 'Secar 18Kg'], ['CARREGAMENTO', 10, 'Carregamento cartão'], ['GERAL', 10, 'Compra cartão'],
     ])
     expect(l.find((x) => x.item_code === 'L20KG').item_id).to.equal(7)
+    expect(l.find((x) => x.item_code === 'S18KG')).to.include({ tax_code: 'RED' }).and.not.have.property('tax_percentage')
+    expect(l.find((x) => x.item_code === 'GERAL')).to.include({ tax_percentage: 23 })
     expect(Math.round(l.reduce((t, x) => t + x.unit_price, 0) * 100)).to.equal(3250)
     const cats = (await request(app).get('/api/admin/invoicing').set(h())).body.categories.map((c) => c.key)
     expect(cats).to.deep.equal(['wash20', 'dry18', 'card_purchase', 'recharge'])
@@ -114,7 +116,8 @@ describe('Invoicing (TOC Online, mocked)', function () {
     await request(app).put('/api/admin/invoicing').set(h()).send(creds)
     const { listTocItems } = await import('../src/services/invoicing.js')
     const f = async (url, o) => url.includes('/services') ? { ok: true, status: 200, json: async () => ({ data: [{ id: '3', attributes: { item_code: 'L20KG', item_description: 'Lavar 20Kg', sales_price: 10.5 } }] }), headers: { get: () => null } } : toc.fetch(url, o)
-    expect(await listTocItems(tenant._id, { fetchImpl: f })).to.deep.equal([{ id: '3', code: 'L20KG', description: 'Lavar 20Kg', price: 10.5, active: true }])
+    const g = async (url, o) => url.includes('/commercial_document_series') ? { ok: true, status: 200, json: async () => ({ data: [{ attributes: { prefix: 'A' } }, { attributes: { prefix: 'A' } }] }), headers: { get: () => null } } : f(url, o)
+    expect(await listTocItems(tenant._id, { fetchImpl: g })).to.deep.equal({ items: [{ id: '3', code: 'L20KG', description: 'Lavar 20Kg', price: 10.5, tax: '', active: true }], series: ['A'] })
   })
 
   it('never invoices sales from before it was switched on', async () => {

@@ -10,7 +10,7 @@ import Invoice from '../models/invoice.js'
 import Machine from '../models/machine.js'
 import InvoiceRequest from '../models/invoiceRequest.js'
 import { encrypt, decrypt } from './platformSettings.js'
-import { createDocument, emailDocument, communicateToAt, listItems } from './toconline.js'
+import { createDocument, emailDocument, communicateToAt, listItems, listSeries } from './toconline.js'
 import { isValidNif } from '../utils/nif.js'
 import { roundMoney } from '../utils/money.js'
 
@@ -33,7 +33,7 @@ export async function getConfig(tenantId) {
 }
 export async function getPublicConfig(tenantId) {
   const c = await rawConfig(tenantId)
-  const out = { itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, enabled: !!c.enabled, enabledAt: c.enabledAt || null, provider: 'toconline', vatRate: c.vatRate || 23, atCommunicate: !!c.atCommunicate }
+  const out = { itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, itemTaxes: c.itemTaxes || {}, enabled: !!c.enabled, enabledAt: c.enabledAt || null, provider: 'toconline', vatRate: c.vatRate || 23, atCommunicate: !!c.atCommunicate }
   for (const k of TEXTS) out[k] = c[k] || ''
   for (const k of SECRETS) out[`${k}Set`] = !!c[k]
   return out
@@ -50,7 +50,7 @@ export async function saveConfig(tenantId, body = {}) {
     if (!Number.isFinite(n) || n <= 0 || n > 40) throw bad('Taxa de IVA inválida')
     next.vatRate = n
   }
-  for (const k of ['itemCodes', 'itemIds']) {
+  for (const k of ['itemCodes', 'itemIds', 'itemTaxes']) {
     if (body[k] === undefined) continue
     const o = {}
     for (const [cat, v] of Object.entries(body[k] || {})) {
@@ -126,10 +126,13 @@ export async function listCategories(tenantId) {
   return [...cats].sort((a, b) => (a.startsWith('wash') ? 0 : a.startsWith('dry') ? 1 : 2) - (b.startsWith('wash') ? 0 : b.startsWith('dry') ? 1 : 2) || a.localeCompare(b, 'en', { numeric: true })).map((key) => ({ key, label: categoryLabel(key) }))
 }
 
+/** Services and receipt series of the TOC Online company, to pick from instead of typing. */
 export async function listTocItems(tenantId, opts = {}) {
   const cfg = await getConfig(tenantId)
   if (!(cfg.clientId && cfg.clientSecret && cfg.oauthUrl && cfg.apiUrl)) throw bad('Preencha e guarde Client ID, secret e os endereços primeiro')
-  return listItems(cfg, opts.fetchImpl).catch((e) => { throw bad(e.message) })
+  try {
+    return { items: await listItems(cfg, opts.fetchImpl), series: await listSeries(cfg, opts.fetchImpl).catch(() => []) }
+  } catch (e) { throw bad(e.message) }
 }
 
 async function insert(doc) {

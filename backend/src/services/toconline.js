@@ -77,7 +77,9 @@ function documentLines(inv, cfg, rate) {
   const src = ok ? lines : [{ category: 'default', description: inv.description || 'Serviços de lavandaria', amount: inv.amount }]
   return src.map((l) => {
     const code = cfg.itemCodes?.[l.category] || cfg.itemCode
-    const id = cfg.itemCodes?.[l.category] ? cfg.itemIds?.[l.category] : ''
+    const linked = !!cfg.itemCodes?.[l.category]
+    const id = linked ? cfg.itemIds?.[l.category] : ''
+    const taxCode = linked ? cfg.itemTaxes?.[l.category] : '' // the VAT of the TOC item wins; the configured rate is only the fallback
     return {
       item_type: 'Service',
       ...(id ? { item_id: Number(id) || id } : {}),
@@ -85,16 +87,22 @@ function documentLines(inv, cfg, rate) {
       description: l.description || inv.description || 'Serviços de lavandaria',
       quantity: 1,
       unit_price: l.amount,
-      tax_percentage: rate,
+      ...(taxCode ? { tax_code: taxCode } : { tax_percentage: rate }),
       tax_country_region: 'PT',
     }
   })
 }
 
+/** Receipt series (FR) of the TOC Online company. */
+export async function listSeries(cfg, fetchImpl = globalThis.fetch) {
+  const out = await call(cfg, 'GET', '/commercial_document_series?filter[document_type]=FR', undefined, fetchImpl)
+  return [...new Set((out?.data || []).map((d) => d.attributes?.prefix).filter(Boolean))]
+}
+
 /** Services of the TOC Online company, to link each machine/service to one. */
 export async function listItems(cfg, fetchImpl = globalThis.fetch) {
   const out = await call(cfg, 'GET', '/services?page[size]=200', undefined, fetchImpl)
-  return (out?.data || []).map((d) => ({ id: String(d.id), code: d.attributes?.item_code || '', description: d.attributes?.item_description || '', price: d.attributes?.sales_price ?? null, active: d.attributes?.is_active !== false }))
+  return (out?.data || []).map((d) => ({ id: String(d.id), code: d.attributes?.item_code || '', description: d.attributes?.item_description || '', price: d.attributes?.sales_price ?? null, tax: d.attributes?.tax_code || '', active: d.attributes?.is_active !== false }))
     .filter((i) => i.code && i.active)
 }
 

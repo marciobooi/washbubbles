@@ -958,7 +958,7 @@ router.put('/invoicing', requirePerm('settings'), invoicingRoute(async (inv, req
   logAction(req, 'invoicing.update', 'Setting', 'invoicing', { ...safe, secretChanged: !!(clientSecret || atPassword) })
   res.json(await invoicingState(inv, req.tenantId))
 }))
-router.get('/invoicing/items', requirePerm('settings'), invoicingRoute(async (inv, req, res) => res.json({ items: await inv.listTocItems(req.tenantId) })))
+router.get('/invoicing/items', requirePerm('settings'), invoicingRoute(async (inv, req, res) => res.json(await inv.listTocItems(req.tenantId))))
 router.post('/invoicing/settle/:saleId', requirePerm('settings'), invoicingRoute(async (inv, req, res) => {
   const doc = await inv.settle(req.tenantId, req.params.saleId, req.body || {})
   logAction(req, 'invoicing.settle', 'Sale', req.params.saleId, { amount: doc.amount })

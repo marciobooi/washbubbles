@@ -54,25 +54,35 @@ export default function InvoicingTab() {
     ...f,
     itemCodes: { ...f.itemCodes, [cat]: code },
     itemIds: { ...f.itemIds, [cat]: tocItems.find((i) => i.code === code)?.id || '' },
+    itemTaxes: { ...f.itemTaxes, [cat]: tocItems.find((i) => i.code === code)?.tax || '' },
   }))
-  async function loadItems() {
-    setBusy(true)
+  const norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '')
+  const [series, setSeries] = useState([])
+  // Loads the TOC services and series; a category with no article yet is matched by name (Lavar 20Kg) when exactly one fits.
+  async function loadItems(quiet, cats = data?.categories || []) {
+    if (!quiet) setBusy(true)
     try {
-      setTocItems((await api.request('/admin/invoicing/items', { method: 'GET', expect: 'json' })).items)
-      toast({ title: 'Artigos carregados da TOC Online', variant: 'success' })
+      const { items, series: sr } = await api.request('/admin/invoicing/items', { method: 'GET', expect: 'json' })
+      setTocItems(items); setSeries(sr || [])
+      setForm((f) => {
+        const next = { ...f, itemCodes: { ...f.itemCodes }, itemIds: { ...f.itemIds }, itemTaxes: { ...f.itemTaxes } }
+        for (const cat of cats) {
+          if (next.itemCodes[cat.key]) continue
+          const hit = items.filter((i) => norm(i.description) === norm(cat.label))
+          if (hit.length === 1) { next.itemCodes[cat.key] = hit[0].code; next.itemIds[cat.key] = hit[0].id; next.itemTaxes[cat.key] = hit[0].tax }
+        }
+        if (!next.series && sr?.length === 1) next.series = sr[0]
+        return next
+      })
+      if (!quiet) toast({ title: 'Artigos e séries carregados da TOC Online', variant: 'success' })
     } catch (e) {
-      toast({ title: 'Não foi possível', description: e?.body?.error || e?.message, variant: 'destructive' })
-    } finally { setBusy(false) }
-  }
-
-  function apply(state) {
-    setData(state)
-    const c = state.config || {}
-    setForm({ ...Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? ''])), enabled: !!c.enabled, itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, atCommunicate: !!c.atCommunicate, clientSecret: '', atPassword: '' })
+      if (!quiet) toast({ title: 'Não foi possível', description: e?.body?.error || e?.message, variant: 'destructive' })
+    } finally { if (!quiet) setBusy(false) }
   }
 
   useEffect(() => {
-    api.request('/admin/invoicing', { method: 'GET', expect: 'json' }).then(apply)
+    api.request('/admin/invoicing', { method: 'GET', expect: 'json' })
+      .then((st) => { apply(st); if (st.config?.clientSecretSet && st.config?.clientId) loadItems(true, st.categories) })
       .catch((e) => setLoadError(e?.body?.code === 'central-only' ? 'A faturação configura-se no servidor central (freshbubbles.pt), não no PC da loja.' : e?.body?.error || e?.message || 'Erro ao carregar'))
   }, [])
 
@@ -126,14 +136,23 @@ export default function InvoicingTab() {
             <Field id="apiUrl" label="Endereço de acesso à API" placeholder="https://…" {...field} />
             <Field id="redirectUri" label="Endereço URI de redirect" {...field} />
             <div className="grid grid-cols-3 gap-3">
-              <Field id="vatRate" label="IVA % (incluído)" type="number" step="0.1" {...field} />
-              <Field id="series" label="Série" {...field} />
-              <Field id="itemCode" label="Código do artigo" {...field} />
+              <Field id="vatRate" label="IVA % (reserva)" type="number" step="0.1" {...field} />
+              {series.length ? (
+                <div className="space-y-1">
+                  <Label htmlFor="series">Série</Label>
+                  <select id="series" className="w-full h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm" value={form.series ?? ''} onChange={(e) => set('series', e.target.value)}>
+                    <option value="">(série por defeito da TOC)</option>
+                    {series.map((x) => <option key={x} value={x}>{x}</option>)}
+                    {form.series && !series.includes(form.series) && <option value={form.series}>{form.series}</option>}
+                  </select>
+                </div>
+              ) : <Field id="series" label="Série" {...field} />}
+              <Field id="itemCode" label="Artigo geral (reserva)" {...field} />
             </div>
             <div className="space-y-3 rounded-lg border border-neutral-200 p-4">
               <Label>Artigo TOC Online por máquina / serviço</Label>
-              <p className="text-xs text-muted-foreground">Cada fatura leva uma linha por categoria com o código escolhido; sem escolha usa o «Código do artigo». Guarde as credenciais antes de carregar.</p>
-              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={loadItems}>Carregar artigos da TOC Online</Button>
+              <p className="text-xs text-muted-foreground">Cada fatura leva uma linha por categoria com o código escolhido; sem escolha usa o «Código do artigo». Carrega sozinho quando as credenciais estão guardadas; a taxa de IVA vem do artigo.</p>
+              <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => loadItems(false)}>Atualizar artigos e séries da TOC Online</Button>
               {(data.categories || []).map((cat) => {
                 const cur = form.itemCodes?.[cat.key] || ''
                 const opts = tocItems.some((i) => i.code === cur) || !cur ? tocItems : [{ id: form.itemIds?.[cat.key] || '', code: cur, description: '' }, ...tocItems]
