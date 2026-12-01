@@ -130,7 +130,7 @@ export default function InvoicingTab() {
               <Field id="series" label="Série" {...field} />
               <Field id="itemCode" label="Código do artigo" {...field} />
             </div>
-            <div className="space-y-2">
+            <div className="space-y-3 rounded-lg border border-neutral-200 p-4">
               <Label>Artigo TOC Online por máquina / serviço</Label>
               <p className="text-xs text-muted-foreground">Cada fatura leva uma linha por categoria com o código escolhido; sem escolha usa o «Código do artigo». Guarde as credenciais antes de carregar.</p>
               <Button type="button" size="sm" variant="outline" disabled={busy} onClick={loadItems}>Carregar artigos da TOC Online</Button>
@@ -138,9 +138,9 @@ export default function InvoicingTab() {
                 const cur = form.itemCodes?.[cat.key] || ''
                 const opts = tocItems.some((i) => i.code === cur) || !cur ? tocItems : [{ id: form.itemIds?.[cat.key] || '', code: cur, description: '' }, ...tocItems]
                 return (
-                  <div key={cat.key} className="flex items-center gap-2">
-                    <span className="w-40 text-sm">{cat.label}</span>
-                    <select aria-label={`Artigo para ${cat.label}`} className="flex-1 h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm" value={cur} onChange={(e) => link(cat.key, e.target.value)}>
+                  <div key={cat.key} className="grid grid-cols-[10rem_1fr] items-center gap-3">
+                    <span className="text-sm font-medium whitespace-nowrap">{cat.label}</span>
+                    <select aria-label={`Artigo para ${cat.label}`} className="w-full min-w-0 h-10 rounded-md border border-neutral-300 bg-white px-3 text-sm" value={cur} onChange={(e) => link(cat.key, e.target.value)}>
                       <option value="">(código do artigo geral)</option>
                       {opts.map((i) => <option key={i.code} value={i.code}>{i.code}{i.description ? ` — ${i.description}` : ''}</option>)}
                     </select>
