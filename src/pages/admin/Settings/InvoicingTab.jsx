@@ -57,6 +57,12 @@ export default function InvoicingTab() {
     itemTaxes: { ...f.itemTaxes, [cat]: tocItems.find((i) => i.code === code)?.tax || '' },
   }))
   const norm = (t) => String(t || '').toLowerCase().replace(/\s+/g, '')
+  function apply(state) {
+    setData(state)
+    const c = state.config || {}
+    setForm({ ...Object.fromEntries(FIELDS.map((k) => [k, c[k] ?? ''])), enabled: !!c.enabled, itemCodes: c.itemCodes || {}, itemIds: c.itemIds || {}, itemTaxes: c.itemTaxes || {}, atCommunicate: !!c.atCommunicate, clientSecret: '', atPassword: '' })
+  }
+
   const [series, setSeries] = useState([])
   // Loads the TOC services and series; a category with no article yet is matched by name (Lavar 20Kg) when exactly one fits.
   async function loadItems(quiet, cats = data?.categories || []) {
