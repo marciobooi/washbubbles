@@ -11,6 +11,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { ShieldCheck, Trash2, Plus, Eraser } from 'lucide-react'
 
 const ALL_CARD_PERMISSIONS = CARD_PERMISSIONS.map(([p]) => p)
+// same default as the server: everything but the transactions
+const DEFAULT_PIN_PERMISSIONS = ALL_CARD_PERMISSIONS.filter((p) => p !== 'transactions')
 
 function Switch({ checked, onChange, disabled, label }) {
   return (
@@ -50,9 +52,23 @@ export default function StaffTab() {
   }
   // permissions null = the card does everything
   const setCardAccess = (code, role, permissions) => saveCards({ ...cards, cards: cards.cards.map((c) => (c.code !== code ? c : { code: c.code, label: c.label, ...(permissions ? { role, permissions } : {}) })) }, 'Acesso do cartão guardado')
-  const [access, setAccess] = useState(null) // the card being edited in the permissions popup
+  const [pinPerms, setPinPerms] = useState(DEFAULT_PIN_PERMISSIONS) // setting staffPinPermissions
+  const [access, setAccess] = useState(null) // the card (or the PIN: { pin: true }) being edited in the permissions popup
+  async function savePinPerms(permissions) {
+    const before = pinPerms
+    setPinPerms(permissions)
+    try {
+      await api.setSetting({ key: 'staffPinPermissions', value: permissions })
+      toast({ title: 'Permissões do PIN guardadas', variant: 'success' })
+    } catch (e) {
+      console.error(e)
+      setPinPerms(before)
+      toast({ title: 'Erro ao guardar', variant: 'destructive' })
+    }
+  }
   function saveAccess(e) {
     e.preventDefault()
+    if (access.pin) { savePinPerms(access.permissions); setAccess(null); return }
     setCardAccess(access.code, access.role, CARD_ROLES[access.role][1] === null ? null : access.permissions)
     setAccess(null)
   }
@@ -130,6 +146,8 @@ export default function StaffTab() {
       setPinVisible(Boolean(pv && pv.value))
       const pe = await get('staffPinEnabled', 'staff')
       setPinEnabled(pe?.value !== false)
+      const pp = await get('staffPinPermissions', 'staff')
+      if (Array.isArray(pp?.value)) setPinPerms(pp.value)
       setCards({ enabled: Boolean(sc?.value?.enabled), cards: Array.isArray(sc?.value?.cards) ? sc.value.cards : [] })
       setAdminPin('')
       setPinIsSet(Boolean(pin && pin.isSet))
@@ -240,6 +258,9 @@ export default function StaffTab() {
               {savingPin ? 'A guardar…' : (pinIsSet ? 'Alterar PIN' : 'Guardar PIN')}
             </Button>
             {pinIsSet && <Button type="button" size="sm" variant="outline" disabled={savingPin} onClick={removeAdminPin}>Remover PIN</Button>}
+            <Button type="button" size="sm" variant="outline" aria-label="Permissões do PIN" onClick={() => setAccess({ pin: true, permissions: pinPerms })}>
+              <ShieldCheck className="h-4 w-4" /> Permissões
+            </Button>
           </div>
         </form>
 
@@ -322,15 +343,15 @@ export default function StaffTab() {
           </button>
         </div>)}
       </CardContent>
-      <Modal open={Boolean(access)} onClose={() => setAccess(null)} title={access ? `Permissões: ${access.label || access.code}` : ''} maxWidth="36rem" titleRow>
+      <Modal open={Boolean(access)} onClose={() => setAccess(null)} title={access ? `Permissões: ${access.pin ? 'PIN de staff' : access.label || access.code}` : ''} maxWidth="36rem" titleRow>
         {access && (
           <form onSubmit={saveAccess} className="space-y-4 text-sm">
-            <label className="flex items-center gap-2">Role
+            {!access.pin && <label className="flex items-center gap-2">Role
               <select className="rounded-lg border px-2 py-1" value={access.role}
                 onChange={(e) => { const role = e.target.value; setAccess({ ...access, role, permissions: role === 'CUSTOM' ? access.permissions : CARD_ROLES[role][1] || ALL_CARD_PERMISSIONS }) }}>
                 {Object.entries(CARD_ROLES).map(([v, [label]]) => <option key={v} value={v}>{label}</option>)}
               </select>
-            </label>
+            </label>}
             <div className="grid gap-3 sm:grid-cols-2 border-y py-4">
               {CARD_PERMISSIONS.map(([p, label]) => (
                 <label key={p} className="flex items-center gap-2">

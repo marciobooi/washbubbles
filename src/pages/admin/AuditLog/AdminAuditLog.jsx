@@ -22,7 +22,7 @@ function actionLabel(action) {
   return ACTION_LABELS[action] || action
 }
 
-function AdminActionsPanel() {
+function AdminActionsPanel({ loader }) {
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [openItems, setOpenItems] = useState({})
@@ -32,7 +32,7 @@ function AdminActionsPanel() {
   async function load() {
     setLoading(true)
     try {
-      const data = await api.getAuditLog(actionFilter ? { action: actionFilter } : undefined)
+      const data = await (loader ? loader.auditLog : api.getAuditLog)(actionFilter ? { action: actionFilter } : undefined)
       setEntries(Array.isArray(data) ? data : [])
     } catch (e) {
       console.error(e)
@@ -82,10 +82,10 @@ function AdminActionsPanel() {
                   <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                   Atualizar
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => api.downloadBlob(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), `audit-${new Date().toISOString().slice(0, 10)}.json`)} className="gap-2 h-9">
+                {!loader && <Button variant="outline" size="sm" onClick={() => api.downloadBlob(new Blob([JSON.stringify(entries, null, 2)], { type: 'application/json' }), `audit-${new Date().toISOString().slice(0, 10)}.json`)} className="gap-2 h-9">
                   <Download className="w-4 h-4" />
                   Exportar JSON
-                </Button>
+                </Button>}
               </div>
             </div>
             <div className="flex flex-col gap-1 sm:max-w-md w-full">
@@ -160,7 +160,8 @@ function AdminActionsPanel() {
   )
 }
 
-export default function AdminAuditLog() {
+// `loader` ({ auditLog, flows, flow }) = the kiosk's staff view: read only, no export and no admin login.
+export default function AdminAuditLog({ loader }) {
   const [tab, setTab] = useState(() => { try { return localStorage.getItem('audit.tab') || 'flows' } catch { return 'flows' } })
   const pick = (t) => { setTab(t); try { localStorage.setItem('audit.tab', t) } catch { /* optional */ } }
 
@@ -192,15 +193,15 @@ export default function AdminAuditLog() {
             <span>Ações de Administração</span>
           </Button>
         </nav>
-        <span className="hidden sm:inline-block text-xs text-slate-400">Ambiente de Produção</span>
+        {!loader && <span className="hidden sm:inline-block text-xs text-slate-400">Ambiente de Produção</span>}
       </div>
 
-      {tab === 'flows' ? <FlowsPanel /> : <AdminActionsPanel />}
+      {tab === 'flows' ? <FlowsPanel loader={loader} /> : <AdminActionsPanel loader={loader} />}
     </div>
   )
 }
 
-function FlowsPanel() {
+function FlowsPanel({ loader }) {
   const today = shopDayKey()
   const [f, setF] = useState({ from: today, to: today, kind: '', method: '', problems: false, machine: '', q: '' })
   const [debounced, setDebounced] = useState(f.q)
@@ -229,13 +230,13 @@ function FlowsPanel() {
     const my = ++seq.current
     setLoading(true)
     try {
-      const r = await api.request('/admin/flows', { method: 'GET', query: query(pg), expect: 'json' })
+      const r = await (loader ? loader.flows(query(pg)) : api.request('/admin/flows', { method: 'GET', query: query(pg), expect: 'json' }))
       if (my !== seq.current) return
       setRows((prev) => (pg === 0 ? r.flows : [...prev, ...r.flows]))
       setTotal(r.total); setPage(pg)
     } catch (e) { if (my === seq.current) toast({ title: e?.body?.error || e?.message || 'Erro', variant: 'destructive' }) }
     finally { if (my === seq.current) setLoading(false) }
-  }, [query])
+  }, [query, loader])
 
   useEffect(() => { load(0) }, [load])
 
@@ -244,7 +245,7 @@ function FlowsPanel() {
     if (open[id]) { setOpen((o) => { const n = { ...o }; delete n[id]; return n }); return }
     setOpen((o) => ({ ...o, [id]: { loading: true } }))
     try {
-      const flow = await api.request(`/admin/flows/${encodeURIComponent(id)}`, { method: 'GET', expect: 'json' })
+      const flow = await (loader ? loader.flow(id) : api.request(`/admin/flows/${encodeURIComponent(id)}`, { method: 'GET', expect: 'json' }))
       setOpen((o) => ({ ...o, [id]: { flow } }))
     } catch (e) { setOpen((o) => ({ ...o, [id]: { error: e?.body?.error || e?.message || 'Erro' } })) }
   }

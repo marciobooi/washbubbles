@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react'
-import { Settings, Lock, Wallet, Gift, WashingMachine, KeyRound } from 'lucide-react'
+import React, { useState, useEffect, useMemo } from 'react'
+import { Settings, Lock, Wallet, Gift, WashingMachine, KeyRound, Receipt, ClipboardList } from 'lucide-react'
 import Modal from '@/components/ui/Modal'
 import api from '@/services/api'
 import { useKioskLock } from '@/context/KioskLockContext'
@@ -7,6 +7,10 @@ import { subscribe } from '@/services/websocket'
 import KioskDayCloseModal from '@/components/KioskDayCloseModal'
 import GiftCardForm from '@/components/GiftCardForm'
 import StaffMachinesModal from '@/components/StaffMachinesModal'
+
+// the admin pages, loaded only when the staff open them (they are not part of the customer screens)
+const AdminTransactions = React.lazy(() => import('@/pages/admin/Transactions/AdminTransactions'))
+const AdminAuditLog = React.lazy(() => import('@/pages/admin/AuditLog/AdminAuditLog'))
 
 function getKioskApiKey() {
   const electronKey = typeof window !== 'undefined' && window.electronAPI?.kioskKey ? window.electronAPI.kioskKey() : null
@@ -37,8 +41,19 @@ export default function StaffMenu() {
   const [checking, setChecking] = useState(false)
   const [verifiedPin, setVerifiedPin] = useState(null) // held only long enough to submit the close it authorised
   const [showChooser, setShowChooser] = useState(false)
-  const [cardPerms, setCardPerms] = useState(null) // what the master card in use may do; null = the PIN, which does everything
-  const allow = (p) => !cardPerms || cardPerms.includes(p)
+  const [perms, setPerms] = useState(null) // what the PIN or master card in use may do; null = an older server that does not say
+  const allow = (p) => (perms ? perms.includes(p) : p !== 'transactions' && p !== 'audit')
+  const [view, setView] = useState(null) // 'transactions' | 'audit'
+  const loader = useMemo(() => {
+    const get = (path, query) => api.staffGet(path, query, { apiKey: getKioskApiKey(), pin: verifiedPin })
+    return {
+      transactions: (q) => get('transactions', q),
+      auditLog: (q) => get('audit-log', q),
+      flows: (q) => get('flows', q),
+      flow: (id) => get(`flows/${encodeURIComponent(id)}`),
+    }
+  }, [verifiedPin])
+  const closeView = () => { setView(null); setVerifiedPin(null) }
   const [showDayClose, setShowDayClose] = useState(false)
   const [showGift, setShowGift] = useState(false)
   const [showMachines, setShowMachines] = useState(false)
@@ -92,8 +107,8 @@ export default function StaffMenu() {
     setChecking(true)
     setPinError(null)
     try {
-      await api.verifyAdminPin(pin, { apiKey: getKioskApiKey() })
-      setCardPerms(null)
+      const r = await api.verifyAdminPin(pin, { apiKey: getKioskApiKey() })
+      setPerms(Array.isArray(r?.permissions) ? r.permissions : null)
       setVerifiedPin(pin)
       setShowPinPrompt(false)
       setShowChooser(true)
@@ -110,19 +125,19 @@ export default function StaffMenu() {
   useEffect(() => subscribe((m) => {
     if (m?.type !== 'staff:card_unlock' || !m.payload?.token) return
     setVerifiedPin(`card:${m.payload.token}`)
-    setCardPerms(Array.isArray(m.payload.permissions) ? m.payload.permissions : null)
+    setPerms(Array.isArray(m.payload.permissions) ? m.payload.permissions : null)
     setShowPinPrompt(false); setPin(''); setPinError(null)
     setShowChooser(true)
   }), [])
 
   // Staff left the kiosk with the staff area open: after a minute with no touch it closes by itself and the PIN is
   // forgotten, so the next person who walks up needs the PIN again.
-  const staffOpen = showPinPrompt || showChooser || showGift || showDayClose || showMachines || showKey
+  const staffOpen = showPinPrompt || showChooser || showGift || showDayClose || showMachines || showKey || Boolean(view)
   useEffect(() => {
     if (!staffOpen) return undefined
     let timer
     const leave = () => {
-      setShowPinPrompt(false); setShowChooser(false); setShowGift(false); setShowDayClose(false); setShowMachines(false); setShowKey(false); setKeyText(''); setKeyResult(null)
+      setShowPinPrompt(false); setShowChooser(false); setShowGift(false); setShowDayClose(false); setShowMachines(false); setShowKey(false); setKeyText(''); setKeyResult(null); setView(null)
       setPin(''); setPinError(null); setVerifiedPin(null); setGiftResult(null); setLinkResult(null)
     }
     const arm = () => { clearTimeout(timer); timer = setTimeout(leave, STAFF_IDLE_MS) }
@@ -233,6 +248,20 @@ export default function StaffMenu() {
             </button>
             )}
 
+            {[['transactions', Receipt, 'Transacções', 'Pagamentos e recargas (só consulta)'], ['audit', ClipboardList, 'Auditoria', 'Fluxos do quiosque e ações de administração']].filter(([p]) => allow(p)).map(([p, Icon, title, text]) => (
+              <button
+                key={p}
+                onClick={() => { setShowChooser(false); setView(p) }}
+                className="w-full flex items-center gap-3 rounded-xl border border-neutral-200 hover:border-teal-400 hover:bg-teal-50 px-4 py-4 text-left transition"
+              >
+                <Icon className="w-6 h-6 text-teal-600 shrink-0" aria-hidden />
+                <div>
+                  <div className="font-semibold text-neutral-800">{title}</div>
+                  <div className="text-xs text-neutral-500">{text}</div>
+                </div>
+              </button>
+            ))}
+
             {allow('key') && (
             <button
               onClick={() => { setShowChooser(false); setKeyResult(null); setKeyText(''); setShowKey(true) }}
@@ -280,6 +309,14 @@ export default function StaffMenu() {
       )}
 
       <StaffMachinesModal open={showMachines} pin={verifiedPin} onClose={() => { setShowMachines(false); setVerifiedPin(null) }} />
+
+      {view && (
+        <Modal open onClose={closeView} title={view === 'audit' ? 'Auditoria' : 'Transacções'} maxWidth="80rem" titleRow>
+          <React.Suspense fallback={<p className="text-sm text-neutral-500">A abrir…</p>}>
+            {view === 'audit' ? <AdminAuditLog loader={loader} /> : <AdminTransactions loader={loader.transactions} />}
+          </React.Suspense>
+        </Modal>
+      )}
 
       {showKey && (
         <Modal open={showKey} onClose={() => { setShowKey(false); setVerifiedPin(null) }} title="Chave do servidor">

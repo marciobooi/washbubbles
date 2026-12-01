@@ -5,6 +5,7 @@ import mongoose from 'mongoose'
 import { requireSuperAdmin, requireDashboardUser, requirePerm } from '../middleware/auth.js'
 import { PERMISSIONS, effectivePermissions, hasPerm, isFullAdmin } from '../services/permissions.js'
 import MaintenanceTicket from '../models/maintenanceTicket.js'
+import { listTransactions, listAuditLog, listFlows, getFlow } from '../services/staffViews.js'
 import Coupon from '../models/coupon.js'
 import { sendMail } from '../services/mailer.js'
 import { renderEmailHtml, escapeHtmlMultiline } from '../services/emailTemplate.js'
@@ -38,8 +39,6 @@ import { translatorEnabled } from '../services/translator.js'
 import { bumpLandingVersion } from '../services/landingCache.js'
 import { loadGlossary, sanitizeGlossary, GLOSSARY_KEY } from '../services/landingGlossary.js'
 import { creditCard, balanceUpdate } from '../services/cardBalance.js'
-import AuditLog from '../models/auditLog.js'
-import { countSeverity, WARNING_STEP_TYPES } from '../utils/flowSeverity.js'
 
 const router = express.Router()
 
@@ -59,7 +58,7 @@ router.use(requireDashboardUser)
 // The only settings the Website screen reads and writes: a `website` user gets these and nothing else.
 const WEBSITE_SETTINGS = new Set(['banners', 'branding.companyName', 'branding.logo', 'branding.primaryColor', 'branding.accentColor', 'landingPage.content', 'legal.info'])
 // The staff PIN and the master cards open everything on the kiosk: their own permission, `settings` alone does not reach them.
-const isStaffKey = (key) => /^(adminPin($|\.)|staffCards$|staffPinEnabled$|kioskPinVisible$)/.test(String(key))
+const isStaffKey = (key) => /^(adminPin($|\.)|staffCards$|staffPinPermissions$|staffPinEnabled$|kioskPinVisible$)/.test(String(key))
 function requireSettingKey(req, res, next) {
   const key = req.params.key ?? req.body?.key
   if (isStaffKey(key)) return hasPerm(req.userModel, 'staff') ? next() : res.status(403).json({ error: 'Forbidden' })
@@ -523,17 +522,7 @@ router.delete('/users/:id', requirePerm('users'), async (req, res) => {
 // Transactions (Sales)
 // Optional ?from= & ?to= (ISO instants) limit it to a period, so an older day is never cut off by the row cap.
 router.get('/transactions', requirePerm('transactions.view'), async (req, res) => {
-  const SaleT = withTenant(Sale, req)
-  const q = {}
-  const from = req.query.from ? new Date(String(req.query.from)) : null
-  const to = req.query.to ? new Date(String(req.query.to)) : null
-  if ((from && !Number.isNaN(+from)) || (to && !Number.isNaN(+to))) {
-    q.createdAt = {}
-    if (from && !Number.isNaN(+from)) q.createdAt.$gte = from
-    if (to && !Number.isNaN(+to)) q.createdAt.$lte = to
-  }
-  const tx = await SaleT.find(q).populate('machineId').populate('cardId').sort({ createdAt: -1 }).limit(q.createdAt ? 2000 : 500).lean()
-  res.json(tx)
+  res.json(await listTransactions(req))
 })
 
 // GET /admin/transactions/export.csv?from=&to=&type= — no row cap (unlike the
@@ -895,40 +884,11 @@ router.get('/settings/:key', requirePerm('settings', 'website', 'staff'), requir
 
 // ---- Fluxos: every customer action as one log with its steps (models/flow.js) ---------------------------------------------------------
 router.get('/flows', requirePerm('overview', 'audit'), async (req, res) => {
-  const FlowModel = (await import('../models/flow.js')).default
-  const q = req.query || {}
-  const filter = {}
-  const from = q.from ? new Date(String(q.from)) : null
-  const to = q.to ? new Date(String(q.to)) : null
-  if (from && !Number.isNaN(from.getTime())) filter.startedAt = { ...(filter.startedAt || {}), $gte: from }
-  if (to && !Number.isNaN(to.getTime())) filter.startedAt = { ...(filter.startedAt || {}), $lte: to }
-  if (q.kind) filter.kind = { $in: String(q.kind).split(',').slice(0, 8) }
-  if (q.status) filter.status = { $in: String(q.status).split(',').slice(0, 4) }
-  if (q.method) filter.method = String(q.method).slice(0, 12)
-  if (q.problems === '1' || q.problems === 'true') filter.steps = { $elemMatch: { ok: false, type: { $nin: [...WARNING_STEP_TYPES] } } }
-  if (q.machine) filter.machines = String(q.machine).slice(0, 60)
-  if (q.q) {
-    const rx = new RegExp(String(q.q).trim().slice(0, 60).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-    filter.$or = [{ title: rx }, { machines: rx }, { cardCode: rx }, { 'steps.text': rx }]
-  }
-  const limit = Math.min(Math.max(parseInt(q.limit, 10) || 50, 1), 200)
-  const page = Math.max(parseInt(q.page, 10) || 0, 0)
-  const FlowT = withTenant(FlowModel, req)
-  const [rows, total] = await Promise.all([
-    FlowT.find(filter).sort({ startedAt: -1 }).skip(page * limit).limit(limit).select('-steps.text -steps.data').lean(),
-    FlowT.count(filter),
-  ])
-  // problems/warnings are recomputed from the step types so flows saved before the split show correctly too
-  const flows = rows.map(({ steps, ...r }) => {
-    const sev = countSeverity(steps)
-    return { ...r, ...sev, status: r.status === 'problem' && sev.problems === 0 ? 'done' : r.status }
-  })
-  res.json({ total, page, limit, flows })
+  res.json(await listFlows(req))
 })
 
 router.get('/flows/:id', requirePerm('overview', 'audit'), async (req, res) => {
-  const FlowModel = (await import('../models/flow.js')).default
-  const f = await withTenant(FlowModel, req).findOne(mongoose.isValidObjectId(req.params.id) ? { _id: req.params.id } : { flowId: String(req.params.id) }).lean()
+  const f = await getFlow(req)
   if (!f) return res.status(404).json({ error: 'Flow not found' })
   res.json(f)
 })
@@ -1030,6 +990,7 @@ router.post('/settings', requirePerm('settings', 'website', 'staff'), requireSet
   // The staff PIN is stored as a hash (never the digits); an empty value removes it.
   let toStore = value
   if (key === 'staffCards') toStore = (await import('../services/staffCards.js')).cleanStaffCards(value)
+  if (key === 'staffPinPermissions') toStore = (await import('../services/staffCards.js')).cleanPinPermissions(value)
   if (key === 'adminPin') {
     const { PIN_FORMAT, hashPin, verifyPin, PIN_SET_AT } = await import('../services/staffPin.js')
     if (value === null || value === '' || value === undefined) toStore = null
@@ -2205,11 +2166,7 @@ router.post('/kiosks/:id/command', requirePerm('settings'), async (req, res) => 
 
 // GET /admin/audit-log — recent admin actions, newest first.
 router.get('/audit-log', requirePerm('audit'), async (req, res) => {
-  const action = strParam(req.query.action)
-  const AuditLogT = withTenant(AuditLog, req)
-  const query = action ? { action } : {}
-  const list = await AuditLogT.find(query).sort({ createdAt: -1 }).limit(200).lean()
-  res.json(list)
+  res.json(await listAuditLog(req))
 })
 
 // =====================

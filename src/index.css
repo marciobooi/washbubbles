@@ -497,3 +497,13 @@
 /* The Overview "Guardar" pill is near-black: on the dark shell it becomes the primary teal. */
 :is(.admin-dark, .admin-dark *):is([class~="bg-[#0c2b26]"]) { background-color: var(--primary, #0d9488) !important; }
 :is(.admin-dark, .admin-dark *):is([class*="hover:bg-[color-mix(in_srgb,#0c2b26"]):hover { background-color: color-mix(in srgb, var(--primary, #0d9488) 88%, white) !important; }
+
+/* Native selects draw their arrow glued to the border: draw our own, with room around it. Unlayered, so page classes (px-2) do not undo it. */
+select:not([multiple], [size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 0.75rem center !important;
+  background-size: 1rem !important;
+  padding-right: 2.5rem !important;
+}

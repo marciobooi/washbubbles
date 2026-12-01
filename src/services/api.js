@@ -333,6 +333,12 @@ export function createApi(config) {
       .catch((e) => { if (e?.status === 410) requestPinRenew({ apiKey: opts?.apiKey }); throw e }) // right PIN, expired: the popup asks for a new one
   }
 
+  // Transacções and Auditoria on the kiosk (read only): PIN or master card in X-Staff-Pin. Same shapes as the admin ones.
+  function staffGet(path, query, opts) {
+    const headers = { ...(opts?.apiKey ? { Authorization: `ApiKey ${String(opts.apiKey)}` } : {}), 'X-Staff-Pin': String(opts?.pin || '') }
+    return request(`/pos/staff/${path}`, { method: 'GET', query, headers, skipAuth: true, expect: 'json' })
+  }
+
   // Kiosk day-close: same reconciliation as the admin dashboard's, reachable
   // with the kiosk's own apiKey. The POST additionally carries the staff PIN,
   // verified again server-side — see routes/pos.js.
@@ -859,6 +865,7 @@ export function createApi(config) {
     rotateUserKey,
     setCentralKey,
     centralKeyStatus,
+    staffGet,
     staffStartMachine,
     staffEndMachine,
     adminGiftCard,

@@ -192,7 +192,7 @@ function pinMail(tenantId, setAt, subject, text) {
   import('../services/alerts.js').then(({ sendAlertForTenant }) => sendAlertForTenant(tenantId, subject, text)).catch(() => {})
 }
 
-// `perm`: what the action needs from a master card (services/staffCards.js). The PIN does everything.
+// `perm`: what the action needs (services/staffCards.js): the master card has its own list, the PIN has `staffPinPermissions`.
 async function checkAdminPin(req, pin, perm) {
   if (typeof pin !== 'string' || !pin) return { ok: false, status: 400, error: 'Missing pin' }
 
@@ -202,7 +202,7 @@ async function checkAdminPin(req, pin, perm) {
     const card = checkStaffToken(req.tenantId, pin)
     if (!card) return { ok: false, status: 401, error: 'Cartão de staff expirado. Volte a pôr o cartão no leitor.' }
     if (perm && !card.permissions.includes(perm)) return { ok: false, status: 403, code: 'card-not-allowed', error: 'Este cartão não tem permissão para esta ação' }
-    return { ok: true }
+    return { ok: true, permissions: card.permissions }
   }
   const SettingT = withTenant(Setting, req)
   // The admin may turn the PIN off (Definições > Quiosque): then only a master card opens the staff area.
@@ -225,7 +225,10 @@ async function checkAdminPin(req, pin, perm) {
   }
   if (age.daysLeft === 1) pinMail(req.tenantId, age.setAt, 'O PIN de staff expira amanhã', 'O PIN de staff expira em menos de 24 horas. Crie um PIN novo no admin (Definições → Staff) e passe-o aos funcionários.')
 
-  return { ok: true }
+  const { cleanPinPermissions } = await import('../services/staffCards.js')
+  const permissions = cleanPinPermissions((await SettingT.findOne({ key: 'staffPinPermissions' }).lean())?.value)
+  if (perm && !permissions.includes(perm)) return { ok: false, status: 403, code: 'pin-not-allowed', error: 'O PIN de staff não tem permissão para esta ação' }
+  return { ok: true, permissions }
 }
 
 /**
@@ -264,7 +267,7 @@ router.post('/admin/renew-pin', adminPinLimiter, requireKiosk, async (req, res) 
 router.post('/admin/verify-pin', adminPinLimiter, requireKiosk, async (req, res) => {
   const result = await checkAdminPin(req, req.body.pin)
   if (!result.ok) return res.status(result.status).json({ error: result.error, ...(result.code ? { code: result.code } : {}), ...(result.configured === false ? { configured: false } : {}) })
-  res.json({ ok: true })
+  res.json({ ok: true, permissions: result.permissions })
 })
 
 /**
@@ -582,6 +585,21 @@ async function requireStaffPin(req, res, perm) {
   staffPinFails.delete(ip)
   return true
 }
+
+// The admin's Transacções and Auditoria on the kiosk, read only (no refund, no export): PIN or master card with that permission,
+// sent in the X-Staff-Pin header.
+const staffView = (perm, handler) => async (req, res) => {
+  req.body = { pin: String(req.headers['x-staff-pin'] || '') }
+  if (!(await requireStaffPin(req, res, perm))) return
+  const views = await import('../services/staffViews.js')
+  const out = await handler(views, req)
+  if (!out) return res.status(404).json({ error: 'Not found' })
+  res.json(out)
+}
+router.get('/staff/transactions', requireKiosk, staffView('transactions', (v, req) => v.listTransactions(req)))
+router.get('/staff/audit-log', requireKiosk, staffView('audit', (v, req) => v.listAuditLog(req)))
+router.get('/staff/flows', requireKiosk, staffView('audit', (v, req) => v.listFlows(req)))
+router.get('/staff/flows/:id', requireKiosk, staffView('audit', (v, req) => v.getFlow(req)))
 
 // POST /pos/hardware/reset-link — staff PIN: a new session with the controller when the machines do not start (it only reconnects).
 router.post('/hardware/reset-link', requireKiosk, async (req, res) => {

@@ -11,7 +11,12 @@ export const STAFF_CARD_TOKEN_MS = 15 * 60_000
 const MAX_CARDS = 10
 const tokens = new Map() // token -> { tenantId, until, permissions }
 // What a master card may do on the kiosk. A card with no list does everything (the cards saved before this existed).
-export const CARD_PERMISSIONS = ['cash', 'machines', 'gift', 'key', 'reader', 'maintenance']
+export const CARD_PERMISSIONS = ['cash', 'machines', 'gift', 'key', 'reader', 'maintenance', 'transactions', 'audit']
+// A card saved with one of these roles always has the role's list, so a permission added to a role reaches the cards already saved.
+const ROLE_PERMISSIONS = { OPERATOR: ['cash', 'machines', 'audit'], TECHNICIAN: ['machines', 'reader', 'maintenance', 'audit'] }
+// The one staff PIN has the same list (setting `staffPinPermissions`). Never saved = everything it did before, plus the audit view.
+export const PIN_DEFAULT_PERMISSIONS = CARD_PERMISSIONS.filter((p) => p !== 'transactions')
+export const cleanPinPermissions = (v) => (Array.isArray(v) ? CARD_PERMISSIONS.filter((p) => v.includes(p)) : [...PIN_DEFAULT_PERMISSIONS])
 
 /** What the admin may save: at most 10 cards, each a code and a label, no repeats. */
 export function cleanStaffCards(v) {
@@ -22,7 +27,8 @@ export function cleanStaffCards(v) {
     if (!code || seen.has(code)) continue
     seen.add(code)
     const role = String(c?.role ?? '').trim().slice(0, 20)
-    const permissions = Array.isArray(c?.permissions) ? CARD_PERMISSIONS.filter((p) => c.permissions.includes(p)) : null
+    const list = Array.isArray(c?.permissions) ? ROLE_PERMISSIONS[role] || c.permissions : null
+    const permissions = list ? CARD_PERMISSIONS.filter((p) => list.includes(p)) : null
     cards.push({ code, label: String(c?.label ?? '').trim().slice(0, 40), ...(role ? { role } : {}), ...(permissions ? { permissions } : {}) })
     if (cards.length >= MAX_CARDS) break
   }

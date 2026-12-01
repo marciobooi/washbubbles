@@ -52,7 +52,8 @@ const methodOptions = [
   { value: 'gift', label: 'Oferta' },
 ]
 
-export default function AdminTransactions() {
+// `loader` = the kiosk's staff view: read only (no refund, no export) and no admin login.
+export default function AdminTransactions({ loader }) {
   const [tx, setTx] = useState([])
   const [loading, setLoading] = useState(false)
   const [openItems, setOpenItems] = useState({})
@@ -67,7 +68,7 @@ export default function AdminTransactions() {
   const [searchTerm, setSearchTerm] = useState('')
   const navigate = useNavigate()
   const { can } = useAuth()
-  const canRefund = can('transactions.refund')
+  const canRefund = !loader && can('transactions.refund')
 
   const loadedCard = (t) => Boolean(t) && ['recharge', 'card_purchase'].includes(t.type) && Boolean(t.cardCode || t.cardId)
   const isCashSale = (t) => Boolean(t) && t.method === 'cash' && (loadedCard(t) || (!t.cardCode && !t.cardId))
@@ -78,11 +79,11 @@ export default function AdminTransactions() {
       const query = {}
       if (filters.from) query.from = shopInstant(filters.from, '00:00:00').toISOString()
       if (filters.to) query.to = shopInstant(filters.to, '23:59:59', 999).toISOString()
-      const data = await api.getTransactions(query)
+      const data = await (loader || api.getTransactions)(query)
       setTx(Array.isArray(data) ? data : [])
     } catch (e) {
       console.error(e)
-      if (e && e.status === 401) {
+      if (!loader && e && e.status === 401) {
         toast({ title: 'Sessão expirada', variant: 'destructive' })
         navigate('/admin')
         return
@@ -226,9 +227,9 @@ export default function AdminTransactions() {
             <RefreshCw className={`w-4 h-4 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
             <span>Atualizar</span>
           </Button>
-          <Button onClick={exportCsv} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white">
+          {!loader && <Button onClick={exportCsv} className="gap-2 bg-teal-600 hover:bg-teal-700 text-white">
             <span>Exportar (CSV)</span>
-          </Button>
+          </Button>}
         </div>
       </div>
 
