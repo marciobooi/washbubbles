@@ -1080,7 +1080,7 @@ class CoinMachine extends EventEmitter {
    * 3 tries is handed to the staggered scheduler (pendingImpulses) and the operator is told: the customer has paid for it.
    */
   async sendRemainingImpulses(machineId, count) {
-    const gap = Number(process.env.DRYER_IMPULSE_GAP_MS) >= 0 ? Number(process.env.DRYER_IMPULSE_GAP_MS) : 2500
+    const gap = Number(process.env.DRYER_IMPULSE_GAP_MS) >= 0 ? Number(process.env.DRYER_IMPULSE_GAP_MS) : 5000
     let left = count
     while (left > 0) {
       await new Promise((r) => setTimeout(r, gap))
