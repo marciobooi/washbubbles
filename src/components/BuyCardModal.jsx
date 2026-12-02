@@ -10,6 +10,7 @@ import { useTranslation, Trans } from 'react-i18next'
 import { useCart } from '@/context/CartContext'
 import { useBranding } from '@/context/BrandingContext'
 import MbwayPanel from './MbwayPanel'
+import { useIdleHold } from '@/lib/kioskIdle'
 
 const STEPS = {
   FORM: 'form',
@@ -699,6 +700,7 @@ export default function BuyCardModal({ open, onClose }) {
   // silently abandoned. `hideClose` matches: no point showing an X that
   // can't do anything.
   const canClose = step === STEPS.FORM || step === STEPS.PAYMENT || step === STEPS.COMPLETE
+  useIdleHold(open && (loading || !canClose)) // paid or paying: the window stays for the card to be written
 
   return (
     <Modal

@@ -4,6 +4,7 @@ import mbwayLogo from '@/assets/mbway-logo.svg'
 import QRCode from 'qrcode'
 import api from '@/services/api'
 import { toast } from '@/components/ui/Toast'
+import { useIdleHold } from '@/lib/kioskIdle'
 
 const kioskHeaders = () => {
   const electronKey = typeof window !== 'undefined' && window.electronAPI?.kioskKey ? window.electronAPI.kioskKey() : null
@@ -38,6 +39,7 @@ export default function MbwayPanel({ items, total, couponCode, batchId, kind = '
     linkRef.current = null
     if (l) call(`/link/${l.token}/cancel`, { method: 'POST' }).catch(() => {})
   }, [])
+  useIdleHold(step === 'sending' || step === 'qr' || step === 'waiting') // the customer is on their phone, not on the screen
   React.useEffect(() => { alive.current = true; return () => { alive.current = false; dropLink() } }, [dropLink])
 
   async function chooseQr() {

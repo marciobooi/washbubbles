@@ -117,6 +117,13 @@ export default function Pos() {
   }, [])
 
 
+  // Idle reset: close whatever the last customer left open
+  React.useEffect(() => {
+    const reset = () => { closeCard(); closeBuyCard(); setLegalKind(null) }
+    window.addEventListener('kiosk:idle-reset', reset)
+    return () => window.removeEventListener('kiosk:idle-reset', reset)
+  }, [])
+
   // The header's card icon asks for this window
   React.useEffect(() => {
     const open = () => openCard()

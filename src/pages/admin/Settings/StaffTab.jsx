@@ -32,6 +32,7 @@ export default function StaffTab() {
   const [kioskLockEnabled, setKioskLockEnabled] = useState(false)
   const [savingLockToggle, setSavingLockToggle] = useState(false)
   const [pinVisible, setPinVisible] = useState(false)
+  const [idleReset, setIdleReset] = useState(0) // seconds; 0 = off
   const [pinEnabled, setPinEnabled] = useState(true)
   const [cards, setCards] = useState({ enabled: false, cards: [] })
   const [newLabel, setNewLabel] = useState('')
@@ -135,6 +136,13 @@ export default function StaffTab() {
     catch (e) { console.error(e); setPinVisible(!next); toast({ title: 'Erro ao guardar', variant: 'destructive' }) }
   }
 
+  async function saveIdleReset(next) {
+    const before = idleReset
+    setIdleReset(next)
+    try { await api.setSetting({ key: 'kioskIdleResetSeconds', value: next }); toast({ title: next ? `O quiosque limpa-se após ${next / 60} min parado` : 'Limpeza automática desligada', variant: 'success' }) }
+    catch (e) { console.error(e); setIdleReset(before); toast({ title: 'Erro ao guardar', variant: 'destructive' }) }
+  }
+
   async function loadStaffSettings() {
     try {
       // ask only for what this user may read (the server answers 403 to the rest)
@@ -144,6 +152,8 @@ export default function StaffTab() {
       const pv = await get('kioskPinVisible', 'staff')
       const sc = await get('staffCards', 'staff')
       setPinVisible(Boolean(pv && pv.value))
+      const ir = await get('kioskIdleResetSeconds', 'settings')
+      setIdleReset(Number(ir?.value) || 0)
       const pe = await get('staffPinEnabled', 'staff')
       setPinEnabled(pe?.value !== false)
       const pp = await get('staffPinPermissions', 'staff')
@@ -317,6 +327,19 @@ export default function StaffTab() {
         </div>
 
         </>}
+
+        {can('settings') && (<div className="border-t pt-4 flex items-start justify-between gap-4 max-w-xl">
+          <div>
+            <div className="font-medium text-sm">Limpar o quiosque quando ninguém mexe</div>
+            <p className="text-xs text-muted-foreground mt-1">
+              Passado este tempo sem toques, o carrinho é esvaziado, as janelas fecham e o quiosque volta ao ecrã inicial.
+              Nunca interrompe um pagamento em curso, e com dinheiro metido na máquina não limpa. O quiosque aplica a mudança em cerca de 1 minuto.
+            </p>
+          </div>
+          <select aria-label="Tempo sem toques até limpar" className="shrink-0 h-9 rounded-md border bg-background px-2 text-sm" value={idleReset} onChange={(e) => saveIdleReset(Number(e.target.value))}>
+            {[0, 60, 120, 180, 300, 600, 900].map((v) => <option key={v} value={v}>{v ? `${v / 60} min` : 'Desligado'}</option>)}
+          </select>
+        </div>)}
 
         {can('settings') && (<div className="border-t pt-4 flex items-start justify-between gap-4 max-w-xl">
           <div>

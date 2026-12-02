@@ -8,6 +8,7 @@ import { toast } from '@/components/ui/Toast'
 import * as websocket from '@/services/websocket'
 import * as localApi from '@/services/local-api'
 import MbwayPanel from './MbwayPanel'
+import { useIdleHold } from '@/lib/kioskIdle'
 import mbwayLogo from '@/assets/mbway-logo.svg'
 
 let cachedLogo = null
@@ -95,6 +96,14 @@ export default function CartModal({ open, onClose, onPay = () => {}, onClear = (
   const rechargeTotal = cart.reduce((s, i) => (i.type === 'Recarga de Cartão' ? s + (i.price || i.amount || 0) : s), 0)
   // Cents, never float dust (0.1 + 0.2): `paid >= total` below must be true when the exact amount is in.
   const total = Math.round((purchaseTotal + rechargeTotal) * 100) / 100
+
+  useIdleHold(checkingCard || cashingOut)
+  // Idle reset: the windows that sit on top of the cart are not closed by closing the cart.
+  React.useEffect(() => {
+    const reset = () => { setShowCash(false); setMbwayOpen(false); setShowCardPrompt(false); setShowPinPrompt(false); setManualUnlocked(false); setPin(''); setPinError(null); setCardCode(''); setCardError(null); setCouponCode('') }
+    window.addEventListener('kiosk:idle-reset', reset)
+    return () => window.removeEventListener('kiosk:idle-reset', reset)
+  }, [])
 
   // Check if cart contains recharge items
   const hasRecharge = rechargeTotal > 0

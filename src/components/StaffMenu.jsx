@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { Settings, Lock, Wallet, Gift, WashingMachine, KeyRound, Receipt, ClipboardList } from 'lucide-react'
 import Modal from '@/components/ui/Modal'
 import api from '@/services/api'
+import { useIdleHold } from '@/lib/kioskIdle'
 import { useKioskLock } from '@/context/KioskLockContext'
 import { subscribe } from '@/services/websocket'
 import KioskDayCloseModal from '@/components/KioskDayCloseModal'
@@ -133,6 +134,7 @@ export default function StaffMenu() {
   // Staff left the kiosk with the staff area open: after a minute with no touch it closes by itself and the PIN is
   // forgotten, so the next person who walks up needs the PIN again.
   const staffOpen = showPinPrompt || showChooser || showGift || showDayClose || showMachines || showKey || Boolean(view)
+  useIdleHold(staffOpen) // the staff area has its own timeout (above)
   useEffect(() => {
     if (!staffOpen) return undefined
     let timer

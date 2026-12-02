@@ -20,6 +20,7 @@ import LanguageSwitcher from './components/LanguageSwitcher'
 import PinRenewHost from './components/PinRenewHost'
 import ConnectionBadge from './components/ConnectionBadge'
 import { isKioskScreen } from './lib/kioskContext'
+import { holdIdle, idleExpired, touchIdle } from './lib/kioskIdle'
 import DevCardPreview from './pages/DevCardPreview'
 import Loading from './components/ui/loading'
 import DevCartPreview from './pages/DevCartPreview'
@@ -280,6 +281,31 @@ function AppInner() {
   // Show compact Home button when any modal is open or when viewing machines (e.g. /pos/machines)
   const showHome = anyModalOpen || location.pathname.startsWith('/pos/machines')
 
+  // Idle reset: a cart or window left behind is cleared for the next customer (see lib/kioskIdle).
+  const idleSeconds = React.useRef(0)
+  const idleReset = React.useRef(() => {})
+  idleReset.current = () => {
+    if (credit > 0) return // cash in the machine: the shop's refund timer owns that
+    if (!/^\/(pos(\/.*)?)?$/.test(window.location.pathname)) return // never on the admin pages
+    clearCart()
+    setCartOpen(false)
+    setHelpOpen(false)
+    window.dispatchEvent(new CustomEvent('kiosk:idle-reset'))
+    goHome()
+  }
+  React.useEffect(() => {
+    if (!isKioskScreen()) return undefined
+    let alive = true
+    const load = () => api.getPublicSetting('kioskIdleResetSeconds').then((r) => { if (alive) idleSeconds.current = Number(r?.value) || 0 }).catch(() => {})
+    load()
+    const reload = setInterval(load, 60000) // a change in the admin applies without touching the kiosk
+    const tick = setInterval(() => { if (idleExpired(idleSeconds.current)) idleReset.current() }, 1000)
+    const events = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel', 'input', 'scroll']
+    events.forEach((e) => window.addEventListener(e, touchIdle, true))
+    const unsub = subscribe((m) => { if (m?.type === 'rfid:card_detected' || m?.type === 'rfid:card_removed' || m?.type === 'peripheral:credit') touchIdle() })
+    return () => { alive = false; clearInterval(reload); clearInterval(tick); events.forEach((e) => window.removeEventListener(e, touchIdle, true)); unsub() }
+  }, [])
+
   // Machine start notification state
   const [machineNotice, setMachineNotice] = React.useState({ open: false, names: [] })
   const noticeTimer = React.useRef(null)
@@ -390,6 +416,7 @@ function AppInner() {
   }
 
   async function handlePay(items, opts = { useFidelity: false }) {
+    const release = holdIdle() // a payment under way is never cut by the idle reset
     try {
       const method = opts && opts.method === 'cash' ? 'cash' : 'card'
       const electronKey = typeof window !== 'undefined' && window.electronAPI?.kioskKey ? window.electronAPI.kioskKey() : null
@@ -631,6 +658,8 @@ function AppInner() {
     } catch (e) {
       toast({ title: tr('payError'), variant: 'destructive' })
       console.error(e)
+    } finally {
+      release()
     }
   }
 
