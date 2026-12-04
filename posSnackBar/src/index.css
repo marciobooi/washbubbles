@@ -1,0 +1,257 @@
+@import "tailwindcss";
+
+/* ============================================================================
+   Doce Tejo POS — tablet-first design system
+   Subject: Lisbon pastelaria & padaria counter terminal
+   - warm porcelain canvas
+   - deep teal brand (glazed pastry)
+   - terracotta accent (appetizing, warm)
+   - soft glass cards, soft shadows, 48px touch targets
+   ============================================================================ */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand / surface tokens (names kept so existing screens still resolve) */
+  --color-brand-50: #eefafb;
+  --color-brand-100: #cff4f6;
+  --color-brand-200: #7fe3e9;
+  --color-brand-400: #22d3ee;
+  --color-brand-500: #00b4c8;
+  --color-brand-600: #00a6b4;
+  --color-brand-700: #02848f;
+  --color-brand-800: #155e75;
+  --color-brand-900: #164e63;
+
+  /* Warm accent — terracotta, for primary CTAs and totals */
+  --color-accent-50: #fdf3ec;
+  --color-accent-100: #fad9c7;
+  --color-accent-400: #f28c52;
+  --color-accent-600: #ac5a24;
+  --color-accent-700: #8a4a1e;
+  --color-accent-900: #6b3a18;
+
+  /* Amber fills darkened for AA white-text (contrast ≥4.5:1) */
+  --color-amber-600: #b45309;
+  --color-amber-700: #92400e;
+
+  /* App surface — warm porcelain canvas (not yellowed cream) */
+  --color-app-canvas: #faf6f1;
+  --color-app-card: #ffffff;
+  --color-app-border: #e7e2da;
+  --color-app-subtle: #8a8f8a;
+  --color-app-ink: #313734;
+
+  /* Radii — driven by StoreTheme.cornerStyle via JS in POSContext */
+  --radius-pos: 20px;
+  --radius-pos-lg: 26px;
+
+  /* Shadows — soft, layered, glass-appropriate */
+  --shadow-pos-card: 0 2px 12px -4px rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.03);
+  --shadow-pos-card-hover: 0 22px 44px -14px rgba(15, 23, 42, 0.09), 0 6px 14px -4px rgba(15, 23, 42, 0.05);
+  --shadow-pos-active: 0 8px 22px -6px rgba(0, 166, 180, 0.28);
+  --shadow-pos-btn: 0 5px 14px -3px rgba(15, 23, 42, 0.10);
+  --shadow-pos-btn-primary: 0 14px 28px -8px rgba(194, 106, 46, 0.40);
+  --shadow-pos-panel: 0 10px 36px -8px rgba(15, 23, 42, 0.08);
+
+  /* Touch target minimums — Apple HIG 44px / Material 48px for tablet */
+  --touch-target-sm: 40px;
+  --touch-target: 44px;
+  --touch-target-lg: 48px;
+
+  /* Type scale — display serif carries personality; body + mono are utilitarian */
+  --text-display: 1.75rem;   /* screen titles */
+  --text-display-lg: 2rem;
+  --text-h2: 1.25rem;
+  --text-body: 0.95rem;
+  --text-sm: 0.85rem;
+  --text-xs: 0.75rem;
+  --text-data: 0.875rem;     /* prices / codes / times */
+
+  /* Motion easing — tactile but restrained */
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
+  --ease-lift: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-glass: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ===== Typography roles ===== */
+.text-display {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.text-display-lg {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.text-h2 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ===== Touch-ready utilities ===== */
+.touch-target {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+}
+.touch-target-lg {
+  min-width: var(--touch-target-lg);
+  min-height: var(--touch-target-lg);
+}
+
+.focus-pos-ring:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(15, 166, 180, 0.25);
+  border-radius: var(--radius-pos);
+}
+
+.touch-press:active {
+  transform: scale(0.95);
+  transition: transform 0.06s var(--ease-press);
+}
+
+/* ===== Soft glass — the signature surface ===== */
+.glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 100%),
+    rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px) saturate(1.12);
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: var(--shadow-pos-card);
+}
+.glass:active {
+  transform: translateY(0);
+  box-shadow: var(--shadow-pos-card);
+}
+
+/* Softer panel glass for modals / side sheets */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(24px) saturate(1.1);
+  -webkit-backdrop-filter: blur(24px) saturate(1.1);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: var(--shadow-pos-panel);
+}
+
+/* ===== Cards — soft, elevated, rounded ===== */
+.card-pos {
+  background: var(--color-app-card);
+  border: 1px solid var(--color-app-border);
+  border-radius: var(--radius-pos);
+  box-shadow: var(--shadow-pos-card);
+  transition: box-shadow 0.18s var(--ease-glass), transform 0.14s var(--ease-glass), border-color 0.15s ease;
+}
+.card-pos:hover {
+  box-shadow: var(--shadow-pos-card-hover);
+  border-color: var(--color-brand-200);
+  transform: translateY(-2px);
+}
+.card-pos:active {
+  transform: translateY(0);
+}
+
+/* ===== Chip / pill — segmented controls, badges, category pills ===== */
+.chip-pos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--touch-target-sm);
+  min-height: var(--touch-target-sm);
+  min-width: var(--touch-target-sm);
+  border-radius: 9999px;
+  border: 1px solid var(--color-app-border);
+  background: #ffffff;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #475569;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  transition: all 0.12s var(--ease-press);
+}
+.chip-pos.active {
+  background: var(--color-brand-600);
+  border-color: var(--color-brand-600);
+  color: #ffffff;
+  box-shadow: var(--shadow-pos-active);
+}
+.chip-pos:not(.active):hover {
+  background: #f7f3ec;
+  border-color: #d8ceb8;
+}
+.chip-pos.accent.active {
+  background: var(--color-accent-600);
+  border-color: var(--color-accent-600);
+  color: #ffffff;
+}
+
+/* ===== Section header ===== */
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+/* ===== Existing component classes (preserved — referenced by components & POSContext JS) ===== */
+.material-symbols-outlined {
+  font-family: "Material Symbols Outlined";
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  user-select: none;
+}
+
+.material-symbols-filled {
+  font-variation-settings: "FILL" 1, "wght" 500, "GRAD" 0, "opsz" 24;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.bg-pos-wallpaper {
+  background-color: var(--color-app-canvas);
+  background-image: var(--app-canvas-image, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}

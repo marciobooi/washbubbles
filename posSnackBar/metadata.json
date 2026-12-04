@@ -1,0 +1,6 @@
+{
+  "name": "Doce Tejo POS — Pastelaria & Padaria",
+  "description": "Sistema POS completo para pastelaria, padaria e cafetaria em Portugal com mesas, balcão, KDS, encomendas, stocks, produção, Z-report e conformidade AT.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

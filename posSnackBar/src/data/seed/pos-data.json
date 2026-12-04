@@ -1,0 +1,2153 @@
+{
+  "DEFAULT_STORE_THEME": {
+    "primaryColor": "#00a6b4",
+    "canvasColor": "#eef2f6",
+    "railStyle": "brand",
+    "cornerStyle": "rounded"
+  },
+  "IMG": {
+    "hamburguer": "https://lh3.googleusercontent.com/aida-public/AB6AXuAeyrox14slv3AujuTPVGf6GxlE2Q1_j2Bh1dlLoUtZ14Y7tbPEGT2aZDBdXcybdI3xk8J1i3O5VJ6Fxf1evN5ktjWcM2UD1q0anl0GXd4YATyGGo1pUyTc19iTfxpxpVmLhf0S4Oea43xSuapnK0oKbemq8UsCp3d1HAEPOdAhBtjX0X8r_xNbkzZn7aTKTzq74_0Kwa420rprV6zpVO1_SSZyRsGXsmWAeaCOQi4",
+    "sanduicheClub": "https://lh3.googleusercontent.com/aida-public/AB6AXuCLodeNfVnI2CXxB_mUQlREn_O2CgsZjrH8gBCyQUqSSgbAJXAnddcHdDSLkR109UbPvcJY7ZqrJHiOWou6CdRNx2cJRCNOKcYH7mdv9lL0KKAxePLHQICUDHai8eU84DB-DFYH_rYfPGyLkDBkNZm9sKl2r3wxe0hsIcOqSySLyyg7xv8V8W3t1t4eQTOQJcDz8xl6hbc4AC5Nqha4pZAvBcZ_TDGrMe57qg9X0_Q",
+    "shawarma": "https://lh3.googleusercontent.com/aida-public/AB6AXuBJGbQ9o-PMLF-yTHN1tEXOCi3NyhHxAPWpCFBcoyN8AfhVerxMyYP_tZ2DKY22tKR7Z3UlwO4J2jA4vPn3DM1q7b8dWxUrRR48uxhGrJcLdIB3t-4KzScjWL88y6QnTgKJidVE7opgxJ3fh3S7jwCPXHxtmrwYROywFSyCMMVg7BHmzL6Nd9kVa81C-_auLtGxxBEEwjHXmLcF5UJUEjTfnMGLg0T9G0-Ee3750Kk",
+    "croissant": "https://lh3.googleusercontent.com/aida-public/AB6AXuAEanNB9FP63PK4BdSOnGVKQ0khpe2LKZGgBUMcWUUUVSgXcUzca1zrPjkoU4U65tJ9EPmqVExVbLAsaXiD4yqpkShwgGM-FQrSDw0vSTELNhBAEVK34Xw51jW4yUXI0jXVyuSQhBhbuEUi5Y11U5IcgbqXCSNXO2AM_O5ETbwkV6s0R4-ziEmsB62LIwS3Nb8POGsqQpvLqU1EHMYyEIiSmJNFu8NvfpNqMqYBhgg",
+    "cinnamonRoll": "https://lh3.googleusercontent.com/aida-public/AB6AXuDrVwfi_soOp1ZNfHz4UOWfmYjTY0KN91kBLQEKzdXh6ElugSPlATjJgmt2g9FOK6xQ2YVzXmhAHphGYb2ogHfOrqmgFADc6OUBi7eUeY0cTm67y4f7vLjG8Ts2PV1yHvydI1_LUmgaaeEBUW3WJC9DBWmTKoMnAhf_p5AvDba7INpCxoC2JJWBl72LIKYPPOC5RdyDU-Lw16Z1qbDyp2KsNGlTajnyVcPkEDf6PMA",
+    "donutChoc": "https://lh3.googleusercontent.com/aida-public/AB6AXuDDDmqSYqgZTF3Nmu3rZ4pgl4npIbyZP_kVAMlgzWuvxKAQUBm1IFBlW1Z8u8K5wk62Cr-mz24nnC7-4oQnxDOSf8z2C0LukRXUfGxY_kM8LD-rhldQhL5RE-ypYAEh3K4aFJmLMoZxneB_zJ8L0Wfjbi6dFno2o44owyeyuZfQ34KZmDCfKCtRp7r7-a7iN1q9gcRg3fCk2XVIHyoTqLze5nz-uNupUXb1ZPuG_7c",
+    "donutMorango": "https://lh3.googleusercontent.com/aida-public/AB6AXuCcbmMZdP7VfZsV-v9HTYZGeDnI_KaA3yEeq66MthPP1vmuomdVt4bAE5kQuavYO9Y-WbeF-x-KwR1VgjUbsOnr431COS6k0jKyRR4N6Hm2_Xbe2syWXeFMJjFsSb-gEUywVbFh_y_E1RbifgdZd8UmQbjkGzc1Em7epJBs8T9F-rYQlkh6sMhx43vepKOrzsm4JRHP-aP0SCQbd_DsyqsF2XyaWTrVCdi6As0l3i8",
+    "cafeGelado": "https://lh3.googleusercontent.com/aida-public/AB6AXuCjD9zEhB7-OuRevlCApck5eZLJ-3TP4YMqBGE0lIaoCbcBKj4yCIBotwFPYqxQlWKjM_lCtV6aS3pK4zgeSw6PAd0_7hf6AMZAWdw2TJvRk55eXcrLxd9ZL2wfRyPl_NyHE8aC2QTP8Ha7oHhflExpFlBsE8S3ulOt16Up-DYVFA8KsZtuGvIr7gnjM2inEuWTsToBoxfM-xcOWbBRri307NRErpgJppP8bG7ZMIM",
+    "chocGelado": "https://lh3.googleusercontent.com/aida-public/AB6AXuB0WgHHrBvmqM8BOckcPrg3nOE-Slc81x9axUxJM0k6l8I3y52K5vqyPivMnYEo-ggQVcCes7KjaAM3B9ZpiXkXL-RPa3hddNLgwyWOiZNySaPscF5cG28XN5ehfyPAVAU8BiQTUOAxNOr5wLzjdlYgb_YmM5qyhTOoaTHL0zKoVkrn0iJ-7cMmiG1OrVBbnZFIs1fj4XGpfl598Z10adZzm6olFXT15BqW9CFMVM0",
+    "chaGelado": "https://lh3.googleusercontent.com/aida-public/AB6AXuBKogGqBuON60M0811yvTQLWzSnVMWI1BHh08YcPN88hKOWzkbBP_XKJPI6mNbdT6PlPaBu2G3HReCRzBF0uVM4pDB3fOR2fstL9hiiMiI-Sy2F8joTh61S2r1uXmK3WyHEHnwlS9j-ROX7tErD36LIVsrICMAbFrpVSoOLS-YgME-oxHOxxOqlJxweOsbRFii1G2haDhy7zSqqew8Z5tQXNpa2PWHwTr9deeY_Y8E",
+    "matchaLatte": "https://lh3.googleusercontent.com/aida-public/AB6AXuALuSS2Qk6Q2w-u0EqtDnVAyOlWZHvCXki8htXj2Fsru6BRG4YRTe7Fln8WBqPb5vW_CjO394KWvBgio1h-Ey0_2SGAVGngNJgAyOulTX8VtcyyHIqP4qJDk0JErguISfv5_08RGJw0kA0HxS5_iaa502FcV5UiJW_vHiKX41JbmfwQYUpNZ9cWz6iYZ7Ee1z1wBBqppWlOqw4hHXzAPmnLukdco3TH6A2wAGge5Q4",
+    "capuccino": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb6qVTG5ZL9BhEsslXhsSwN6FyAZ4eQBTcCfiNdv90PfFE38SasXsIazeOJE53QEmHIeaU_cIzagH1hkrs6Ycs9rtfyExB7WxyPQipahQ6w4qE_loVRAVz4Ldbi6ci3VWciW2PAvLLtkiv__HaPI7Lx6x6K-D9dXkYndg8ULfBTGIQM4swtD5BQA7EqmhKeHCCo98GlH0dZWXP47pzT_tskyVOMKnNvBlH_ieRGTU",
+    "pastelNata": "https://lh3.googleusercontent.com/aida/ALJJyrD5WxL5QHm6wsRVQyG75xotM6Su4P_SKB8nY4LulML3ycjzlndpJ4Xt-8KxBwZo1WlUTcL7WKJZcuv5RS2d2kgeqBJd0xDnCNPVyzRlv55zANrzsLzQ6zCj5aCEdkg-bV90W2zBahar4a2wqcmmVewxjZgkLVG1bbBC64s4SlVvDxmGqqCUjOas5A8mp_l8aTWFMWU9iuoiIwMZDIqGsB3PJiFffHd-RzwPIOT-SHm9U_xk_xJO84DFUkHRv4s",
+    "paoMistura": "https://lh3.googleusercontent.com/aida/ALJJyrBOS4b_VGlAczWQrfQG_tqxXfXvBPU4bk7cVHTulImNRU-eAZOBgrMvLx9llvTFT_EzkFvUGbRBewUIIAClV45YWRkuadw7zfo8FhZVhOP-8CoOxw35li-hIsCYMKjbFhLXtlCiMbUCkuoMyRRVeVJJ6p9VHqg-H-D8w5pqJ-xk-Ojnqa8OLSAUthf44QlWDJnFV9IZFQAAvThgTxqU0K24VohIi_4W-Lnz4Lx2lwSWmZ5t5Nv9",
+    "broaMilho": "https://lh3.googleusercontent.com/aida/ALJJyrB0HWvlkGiCVPMcSZ30JNlDZG4z5xNLWcVACTO1uiKUohWMS81hn0srpcM4uZ-aiQ8uttRUJITFCc1Axc6-mPuuAiiv5XHTAHrBi1gaeEYBmYUEhiZN-2S_-bnbAhPlNCoja1SULff6raRblr8sywHZa_rJUDqOC_b8_FKnHiIyeS9Ke3D7PSJpvyp4_gWpXsurgrCMTZRtvIdtbX1orMaPEmFnIgHHCDuLpKOmobUQ2xD5Xo3lEg",
+    "paoSementes": "https://lh3.googleusercontent.com/aida/ALJJyrDiqTgjGkT3Ar6TlHyOJfnQ3nZY1VU7maNvZQ0i5LvVURSTAOs0A5gIecLR_T_4U2lDc8udwncC-N9rCq8ZjR8UMdI659cGPfxROKISLZQ1sflAr8RHXdit4ncmb9LltT0lNFktNg_Q0ybHt1RHyU4BDLFvbdlmwNvFPpEcIl8aear4GwDIFGLkRwJFPCJEfeIeIkG2QJfI7hnFbQ6Zm_MUWAtceUEmgTFJVtG7zmhIFGuVGBJz",
+    "quiche": "https://lh3.googleusercontent.com/aida/ALJJyrBW2BEDilVry9AXEPaUieERolIkH0MDRvOUpPjekAI0D3_FNlIQHwKw7RQsPmyA6c0zYAhwvH-P9k5UWGtxU9XbaP8BOueJaHgKqi94Y6vEUrJDZFeZGaUudkcZfR-bABqOi7ghVlFwKz7ufDHs-IWtKZNAR-ImiiMnTRy7FLa5w5_kRObsp7TtdRwvvc4JEJ2xAjT5520hPerIyKK4mZX6s1NT0_6Cj4eItHySxe-NCs0p-F-HPTZ6fI8",
+    "salgados": "https://lh3.googleusercontent.com/aida/ALJJyrBur_BhkdqhWeuXW80npcODu6rfuEgG8X_MQI5PUmB8g3tYBwDYXcTZZAr64fshf3AF736Q4Tnmmjd2S4pl1KvKSx2Bwtxb81Y19RVejmHg2Gyohzn9JCdIHbPqx9pl6IgEoZvTiyubquJTeXxcIgXkUIwyr8Qc7kCfOzoYuDvjhJblqLCAbPk9aVbiLJRA8SRLs3eeb1CxAdNSy-T6FBt6qHnn7CQZxNseiXIISQnu_rWOJLFAaeuCTM8vU-g",
+    "miniaturas": "https://lh3.googleusercontent.com/aida/ALJJyrDwQw5dTXoFQ-Q5sSkNjpJlFPa0r5X19Iy3fHIC3vr9SaO_7WyLH0w8V8JVb6ER_gybVWXp7eQRK44b-zDo0mS4xYYXOw9ulNXw-bduzUxC3zVTy9xZ93PbgWi8JMh684VuWFPTV7tW4WbBH4kzWcBG5WgwgteT87a1uokj7PsROXcu4QZbEdcd8z2A4JIPfFVohVB7NOrRWFaRvL96UpOwYx8RZvFb7KAVE0aoDmfLfFeEDDXskOiJm9qvVQ",
+    "redVelvet": "https://lh3.googleusercontent.com/aida/ALJJyrD2hoRM9Qaej5BPgnRrojJWd_BQy4PjVz3QhZ6i3t7Zu68UMu0R2p2JSvHRxCq6N7ej4WljQy8CR5EibupVZGGL2bvMQzgjNXhQ27YS7-Z0079P8LvNNCp-iQ2I-UKtK3djbZr4__u3Wsmhep6QXqeB8sdE-0klTSxAb5AYo3feDRSIPJCWdT1QcFRb9vaRDmjML1cZyCGN0iswS8WgAWHTghnGHX1-J9_PjzLN4QskvG_JLNxSahMzRA",
+    "brigadeiro": "https://lh3.googleusercontent.com/aida/ALJJyrB1pS74QX0u-_igmwNxOyl-XNBV16s27ChywMHVMYe3DSS4wT5wpkyoVOf69EHRfn5_F-aOjqkNSvoREwVExmHCrG8pOlSLRt9ZBjcWtTtmMUhAI8g2ngKU6SZkOpMiAeFxPv_05lAJpavC_8JflkM4PXITXozo5waoEzJEu4IRqrNL3aLBCEi494re1Czrn0vChqMEZ1_sxDhcwCbqi5WHwZa3EMuods8V1A98pIrLDOckM_Zu47ex4Dk",
+    "tarteAmendoa": "https://lh3.googleusercontent.com/aida/ALJJyrAZTZjH5xj2liujdHSY9I9A-HpC8DduHLgKU67C9oL3VmHP29Q5KRV_KvBfyFv3tTYubhXM6oIych28Q6Jbl1kZAyZk1n4_XFOh1YDihJ79BZ3NWKvKKjhlzX3B7TrSexzz6J2YJBZPwLqAJ68APCl13bvT9QfMBgC6wv4ZmFaVlL3OKmLRMZEVfEPQhGqwWBsgumOJ7cqu46GlvSvXbTUw8mZi4QQIZrEgbUZvivbPRKFUXhsQEoAR",
+    "semifrioFrutos": "https://lh3.googleusercontent.com/aida/ALJJyrDgb1pZCk5VPO_C2tOzluWhQJ6CeM5zunERUFutR5PlbPZZh_heC9DWj3ASSkZEXQGx9sa8liOKqjA_8HglMbiY7S7mfekgqlcNjl84nWALFjbZHl2x3FGXCfDDb08W2vx1v1a5c7joqUAbN7aevaNA4AtIgfMl7pUElFw0170ThrxHC9WNH3kHGWV5zLKhlQumhMpjw4GSzajTkmMt7oz44APJiVyZRbm9tP0PD_9uUj9lVG5Y1MB3mpc",
+    "boloCerimonia": "https://lh3.googleusercontent.com/aida/ALJJyrDTXO1BnE4Sh56TDOt-_goo-rfdITUSxmNcMcu1SK6caMeijUD7Ql7exAsFtuVx5MaH4k4eF9M4JVxhnU82B9wFIeC-aqZh3G5xYw7rdVq0q4js_kWzcwsUuETZSM4ABJerbnFa4nyBOPsJhzAYfGBAdUVnVzuhlG2P1wkuViz2J8Y5abh4JNdGO-xJuFN9YEStCb2jLjIaao7rOj3D0yQdyuZaEo0HTwHCMZLrYfNUVx1aaRMDUXrH3Q",
+    "paoDeLo": "https://lh3.googleusercontent.com/aida/ALJJyrAv8WbygEEQ2YE9wC8WQsn1Sr8FdjSGEuC-7epQaPF9fcyMIaXIUZcveWtYVFeJHPINeGzmp3S728yO3WnI65ST21wPYmx1rLm9W22_7Dz7Vrbka0uh3fhJIWVhxKf2MrHRuAnrtXVIfa2GGdIS3t9PqLg0umgtaw2lHaNH81t6t05uCwRbBRp-EVwhFoIJgzFLyWT4INitrNK663HX472f9Kd0OWOYJLbbA6W_u8dxubG7kw",
+    "boloRei": "https://lh3.googleusercontent.com/aida/ALJJyrDBhsQtRNd12iS2_SFX-hqKeaLC9C_vpt3ELbSgK6_WOAlsH5OHB9k6l4vNbKXjCDDvIfhQh1ltSZDgxfl5hlGtkHtmpEXCEYZvTgsq4SRDIbbRw2T-dep0De6hKkSGbsjeHuHZrZvSVBKfrwa-HM-5BVnsLGfUkHKHKJ2aHgV6YQv79bAt1l-UtPV0dfExUKKurj1Trs_9waxVXyhgJeQzBHs2PfPLg-ndygTs0V14goM",
+    "menuPeqAlmoco": "https://lh3.googleusercontent.com/aida/ALJJyrDGP-jDzjkqLeXXxdXIaJsCIanvmGwbUl3chVToo0GGwl0ajw7XmOUVNx3fVzi5hiqzrNUuqTZzl9daYdaLihLoNxE60c8S48AP7HhoARQZcmw-vRV61__-wk3LwVlgtx9hw4_DZINCnsipKzOzuExtQntKW5IF_I9MRuLPsiFBLGk-V4lvmUMOuEGu4NZ00S75Bkmmr25RnyVseAmkoF7UufEeSHzkiC9byMd_yNbzP5ViAkTNpPcOEAJE1_-1",
+    "menuLanche": "https://lh3.googleusercontent.com/aida/ALJJyrD7Rlyp8iO-eUthrCgZZ2u5yNdcaBTl1ZVwgGg5BDs-KNcn0NcYlA1BU7RwEWBYI9EOzDrZK6HKnR1Spt_8zvVGyjpmpUTeWjiOCunAZQ1r04nf4fVgtxiuixntqGOkMuJewIUrLTwbJSddal-CD1XkBWls_G01SPgGjqN9rZ_RQ1mHVwJ54AGZJVhwK4cu305L9I1DF3vttU54m-3MwKtckcaeuk9VqlV8Jt7B0_bzgupld9LD"
+  },
+  "INITIAL_ALLERGEN_MATRIX": [
+    {
+      "id": "al-1",
+      "productName": "Pastel de Nata",
+      "category": "Pastelaria",
+      "gluten": true,
+      "eggs": true,
+      "dairy": true,
+      "nuts": false,
+      "soy": false,
+      "sulfites": false,
+      "notes": "Contém canela em pó (opcional)"
+    },
+    {
+      "id": "al-2",
+      "productName": "Croissant Brioche",
+      "category": "Pastelaria",
+      "gluten": true,
+      "eggs": true,
+      "dairy": true,
+      "nuts": false,
+      "soy": false,
+      "sulfites": false,
+      "notes": "Pode conter vestígios de frutos de casca rija"
+    },
+    {
+      "id": "al-3",
+      "productName": "Tarte de Amêndoa",
+      "category": "Bolos à Fatia",
+      "gluten": true,
+      "eggs": true,
+      "dairy": true,
+      "nuts": true,
+      "soy": false,
+      "sulfites": false,
+      "notes": "Amêndoa laminada torrada"
+    },
+    {
+      "id": "al-4",
+      "productName": "Donut Chocolate Belga",
+      "category": "Pastelaria",
+      "gluten": true,
+      "eggs": true,
+      "dairy": true,
+      "nuts": false,
+      "soy": true,
+      "sulfites": false,
+      "notes": "Lecitina de soja no chocolate 54%"
+    },
+    {
+      "id": "al-5",
+      "productName": "Pão de Mistura (Massa Mãe)",
+      "category": "Padaria & Pão",
+      "gluten": true,
+      "eggs": false,
+      "dairy": false,
+      "nuts": false,
+      "soy": false,
+      "sulfites": false,
+      "notes": "Farinha de trigo T65 e centeio"
+    },
+    {
+      "id": "al-6",
+      "productName": "Bolo Rei Tradicional",
+      "category": "Bolos & Encomendas",
+      "gluten": true,
+      "eggs": true,
+      "dairy": true,
+      "nuts": true,
+      "soy": false,
+      "sulfites": true,
+      "notes": "Frutas cristalizadas c/ sulfitos, pinhão e noz"
+    },
+    {
+      "id": "al-7",
+      "productName": "Matcha Latte Aveia",
+      "category": "Cafetaria",
+      "gluten": true,
+      "eggs": false,
+      "dairy": false,
+      "nuts": false,
+      "soy": false,
+      "sulfites": false,
+      "notes": "Bebida vegetal de aveia (sem lactose)"
+    }
+  ],
+  "INITIAL_CAKE_ORDERS": [
+    {
+      "id": "enc-1",
+      "code": "#ENC-104",
+      "clientName": "Mariana Costa",
+      "clientPhone": "914 820 331",
+      "clientNif": "234 881 902",
+      "pickupDate": "Hoje",
+      "pickupTime": "17:30",
+      "pickupLocation": "Balcão Chiado",
+      "status": "Em Produção",
+      "dedication": "Parabéns Sofia! 30 Anos",
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "items": [
+        {
+          "id": "ei-1",
+          "name": "Bolo Red Velvet (2,0 kg)",
+          "qtyLabel": "2,0 kg",
+          "unitPrice": 28,
+          "quantity": 2
+        },
+        {
+          "id": "ei-2",
+          "name": "Sortido Miniaturas Salgadas",
+          "qtyLabel": "24 un",
+          "unitPrice": 14,
+          "quantity": 1
+        }
+      ],
+      "total": 70,
+      "depositPaid": 25,
+      "paymentMethodDeposit": "MB WAY",
+      "balancePaid": false,
+      "notes": "Incluir velas douradas nº 30."
+    },
+    {
+      "id": "enc-2",
+      "code": "#ENC-105",
+      "clientName": "Empresa DeltaTech, Lda.",
+      "clientPhone": "213 440 890",
+      "clientNif": "508 912 440",
+      "pickupDate": "Hoje",
+      "pickupTime": "15:00",
+      "pickupLocation": "Entrega Estafeta",
+      "status": "Pronta",
+      "dedication": "Coffee Break Q4 — DeltaTech",
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose",
+        "Frutos Secos"
+      ],
+      "items": [
+        {
+          "id": "ei-3",
+          "name": "Caixa 6 Pastéis de Nata",
+          "qtyLabel": "5 caixas",
+          "unitPrice": 7.8,
+          "quantity": 5
+        },
+        {
+          "id": "ei-4",
+          "name": "Sortido Miniaturas Doces",
+          "qtyLabel": "30 un",
+          "unitPrice": 24,
+          "quantity": 2
+        }
+      ],
+      "total": 87,
+      "depositPaid": 30,
+      "paymentMethodDeposit": "Multibanco",
+      "balancePaid": false,
+      "notes": "Emitir FT com NIF empresarial na entrega."
+    },
+    {
+      "id": "enc-3",
+      "code": "#ENC-106",
+      "clientName": "Tiago Almeida",
+      "clientPhone": "962 119 405",
+      "pickupDate": "Amanhã",
+      "pickupTime": "11:00",
+      "pickupLocation": "Balcão Chiado",
+      "status": "Confirmada",
+      "dedication": "Feliz Aniversário Avô António",
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "items": [
+        {
+          "id": "ei-5",
+          "name": "Bolo Brigadeiro Belga (1,5 kg)",
+          "qtyLabel": "1,5 kg",
+          "unitPrice": 32,
+          "quantity": 1.5
+        }
+      ],
+      "total": 48,
+      "depositPaid": 20,
+      "paymentMethodDeposit": "Numerário",
+      "balancePaid": false
+    },
+    {
+      "id": "enc-4",
+      "code": "#ENC-107",
+      "clientName": "Clínica Saúde Central",
+      "clientPhone": "217 902 100",
+      "clientNif": "510 338 221",
+      "pickupDate": "Hoje",
+      "pickupTime": "10:30",
+      "pickupLocation": "Balcão Chiado",
+      "status": "Entregue",
+      "dedication": "Sem placa",
+      "allergens": [
+        "Glúten",
+        "Lactose"
+      ],
+      "items": [
+        {
+          "id": "ei-6",
+          "name": "Tarte de Amêndoa Tradicional",
+          "qtyLabel": "2 un",
+          "unitPrice": 22,
+          "quantity": 2
+        }
+      ],
+      "total": 44,
+      "depositPaid": 44,
+      "paymentMethodDeposit": "Multibanco",
+      "balancePaid": true
+    }
+  ],
+  "INITIAL_CATEGORIES": [
+    "Pastelaria",
+    "Padaria & Pão",
+    "Salgados & Lanches",
+    "Cafetaria",
+    "Bebidas Frias",
+    "Bolos à Fatia",
+    "Menus & Combos",
+    "Hambúrgueres",
+    "Sanduíches"
+  ],
+  "INITIAL_CLIENTS": [
+    {
+      "id": "cl-1",
+      "name": "Empresa DeltaTech, Lda.",
+      "type": "Empresa",
+      "nif": "508 912 440",
+      "phone": "213 440 890",
+      "email": "compras@deltatech.pt",
+      "stamps": 8,
+      "maxStamps": 10,
+      "totalSpent": 1480.5,
+      "creditBalance": 164.2,
+      "creditLimit": 500,
+      "lastVisit": "Hoje 10:15"
+    },
+    {
+      "id": "cl-2",
+      "name": "Mariana Costa",
+      "type": "Particular",
+      "nif": "234 881 902",
+      "phone": "914 820 331",
+      "email": "mariana.costa@mail.pt",
+      "stamps": 9,
+      "maxStamps": 10,
+      "totalSpent": 412.8,
+      "creditBalance": 0,
+      "creditLimit": 0,
+      "lastVisit": "Hoje 12:04"
+    },
+    {
+      "id": "cl-3",
+      "name": "Clínica Saúde Central",
+      "type": "Empresa",
+      "nif": "510 338 221",
+      "phone": "217 902 100",
+      "email": "faturacao@clinicasaudecentral.pt",
+      "stamps": 4,
+      "maxStamps": 10,
+      "totalSpent": 895,
+      "creditBalance": 92.4,
+      "creditLimit": 400,
+      "lastVisit": "Hoje 10:30"
+    },
+    {
+      "id": "cl-4",
+      "name": "Tiago Almeida",
+      "type": "Particular",
+      "nif": "218 441 776",
+      "phone": "962 119 405",
+      "email": "tiago.almeida@gmail.com",
+      "stamps": 6,
+      "maxStamps": 10,
+      "totalSpent": 268.4,
+      "creditBalance": 0,
+      "creditLimit": 0,
+      "lastVisit": "Ontem 18:20"
+    },
+    {
+      "id": "cl-5",
+      "name": "Carla Ferreira",
+      "type": "Particular",
+      "nif": "245 009 183",
+      "phone": "935 771 220",
+      "email": "carla.ferreira@sapo.pt",
+      "stamps": 10,
+      "maxStamps": 10,
+      "totalSpent": 520.9,
+      "creditBalance": 0,
+      "creditLimit": 0,
+      "lastVisit": "Ontem 09:40"
+    }
+  ],
+  "INITIAL_FISCAL_DOCS": [
+    {
+      "id": "fd-1",
+      "number": "FT 2026/01482",
+      "atcud": "ATCUD:JF84K29-01482",
+      "type": "FT",
+      "typeLabel": "Fatura",
+      "dateTime": "Hoje 12:48",
+      "clientName": "Empresa DeltaTech, Lda.",
+      "clientNif": "508 912 440",
+      "paymentMethod": "Multibanco",
+      "netTotal": 78.23,
+      "ivaTotal": 10.17,
+      "grossTotal": 88.4,
+      "status": "Comunicado AT",
+      "hash4": "X9kM"
+    },
+    {
+      "id": "fd-2",
+      "number": "CM 2026/00319",
+      "atcud": "ATCUD:CM92L10-00319",
+      "type": "CM",
+      "typeLabel": "Consulta Mesa",
+      "dateTime": "Hoje 12:35",
+      "clientName": "Mesa M-05 (Salão)",
+      "clientNif": "999 999 990",
+      "paymentMethod": "Por Liquidar",
+      "netTotal": 28.14,
+      "ivaTotal": 4.66,
+      "grossTotal": 32.8,
+      "status": "Comunicado AT",
+      "hash4": "P4nT"
+    },
+    {
+      "id": "fd-3",
+      "number": "FR 2026/01481",
+      "atcud": "ATCUD:JF84K29-01481",
+      "type": "FR",
+      "typeLabel": "Fatura-Recibo",
+      "dateTime": "Hoje 12:12",
+      "clientName": "Consumidor Final",
+      "clientNif": "999 999 990",
+      "paymentMethod": "MB WAY",
+      "netTotal": 14.34,
+      "ivaTotal": 1.86,
+      "grossTotal": 16.2,
+      "status": "Pendente AT",
+      "hash4": "R7qA"
+    },
+    {
+      "id": "fd-4",
+      "number": "NC 2026/00044",
+      "atcud": "ATCUD:NC11D08-00044",
+      "type": "NC",
+      "typeLabel": "Nota de Crédito",
+      "dateTime": "Ontem 19:05",
+      "clientName": "Clínica Saúde Central",
+      "clientNif": "510 338 221",
+      "paymentMethod": "Estorno TPA",
+      "netTotal": -19.47,
+      "ivaTotal": -2.53,
+      "grossTotal": -22,
+      "status": "Comunicado AT",
+      "hash4": "M2vZ"
+    }
+  ],
+  "INITIAL_IVA_RATES": [
+    {
+      "id": "iva-red",
+      "name": "Taxa Reduzida",
+      "rate": 6,
+      "code": "RED"
+    },
+    {
+      "id": "iva-int",
+      "name": "Taxa Intermédia",
+      "rate": 13,
+      "code": "INT"
+    },
+    {
+      "id": "iva-nor",
+      "name": "Taxa Normal",
+      "rate": 23,
+      "code": "NOR"
+    }
+  ],
+  "INITIAL_KDS_TICKETS": [
+    {
+      "id": "kds-1",
+      "code": "M-07",
+      "channel": "Mesa",
+      "areaLabel": "Esplanada",
+      "elapsedMinutes": 18,
+      "status": "Atraso",
+      "items": [
+        {
+          "id": "ki-1",
+          "name": "Hambúrguer Artesanal",
+          "qty": 2,
+          "note": "Ponto médio, sem cebola",
+          "done": true
+        },
+        {
+          "id": "ki-2",
+          "name": "Batata Doce Frita",
+          "qty": 2,
+          "done": false
+        },
+        {
+          "id": "ki-3",
+          "name": "Café Gelado Caramelo",
+          "qty": 2,
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "kds-2",
+      "code": "M-03",
+      "channel": "Mesa",
+      "areaLabel": "Salão Principal",
+      "elapsedMinutes": 9,
+      "status": "Em Preparação",
+      "items": [
+        {
+          "id": "ki-4",
+          "name": "Sanduíche Club Doce Tejo",
+          "qty": 3,
+          "note": "Pão bem tostado",
+          "done": true
+        },
+        {
+          "id": "ki-5",
+          "name": "Wrap de Frango & Ervas",
+          "qty": 2,
+          "done": false
+        },
+        {
+          "id": "ki-6",
+          "name": "Fatia Bolo Brigadeiro",
+          "qty": 3,
+          "done": false
+        }
+      ]
+    },
+    {
+      "id": "kds-3",
+      "code": "#TA-104",
+      "channel": "Take-Away",
+      "areaLabel": "Balcão Rápido",
+      "elapsedMinutes": 6,
+      "status": "Em Preparação",
+      "items": [
+        {
+          "id": "ki-7",
+          "name": "Sortido Salgados (4 un)",
+          "qty": 2,
+          "note": "Aquecer 2 min",
+          "done": false
+        },
+        {
+          "id": "ki-8",
+          "name": "Quiche Lorraine (Fatia)",
+          "qty": 2,
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "kds-4",
+      "code": "#ENC-402",
+      "channel": "Encomenda",
+      "areaLabel": "Pastelaria / Decoração",
+      "elapsedMinutes": 11,
+      "dueTime": "SAIR 17:30",
+      "status": "Em Preparação",
+      "items": [
+        {
+          "id": "ki-9",
+          "name": "Bolo Red Velvet 2,0 kg",
+          "qty": 1,
+          "note": "Placa: Parabéns Sofia",
+          "done": false
+        },
+        {
+          "id": "ki-10",
+          "name": "Sortido Miniaturas (24 un)",
+          "qty": 1,
+          "done": true
+        }
+      ]
+    },
+    {
+      "id": "kds-5",
+      "code": "M-01",
+      "channel": "Mesa",
+      "areaLabel": "Salão Principal",
+      "elapsedMinutes": 4,
+      "status": "Pronto",
+      "items": [
+        {
+          "id": "ki-11",
+          "name": "Menu Pequeno-Almoço",
+          "qty": 2,
+          "done": true
+        },
+        {
+          "id": "ki-12",
+          "name": "Pastel de Nata",
+          "qty": 4,
+          "done": true
+        }
+      ]
+    }
+  ],
+  "INITIAL_OVEN_BATCHES": [
+    {
+      "id": "ov-1",
+      "name": "Pastéis de Nata #08",
+      "trayCount": "2 Tabuleiros (48 un)",
+      "remainingMinutes": 4,
+      "totalMinutes": 14,
+      "status": "Quase Pronto",
+      "badgeColor": "amber"
+    },
+    {
+      "id": "ov-2",
+      "name": "Pão de Mistura & Broa",
+      "trayCount": "3 Tabuleiros (24 un)",
+      "remainingMinutes": 16,
+      "totalMinutes": 35,
+      "status": "No Forno",
+      "badgeColor": "teal"
+    },
+    {
+      "id": "ov-3",
+      "name": "Croissants Brioche",
+      "trayCount": "2 Tabuleiros (32 un)",
+      "remainingMinutes": 1,
+      "totalMinutes": 18,
+      "status": "Pronto",
+      "badgeColor": "emerald"
+    }
+  ],
+  "INITIAL_PRODUCTS": [
+    {
+      "id": "pr-nata",
+      "name": "Pastel de Nata",
+      "subtitle": "Fornada tradicional do dia",
+      "category": "Pastelaria",
+      "price": 1.4,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrD5WxL5QHm6wsRVQyG75xotM6Su4P_SKB8nY4LulML3ycjzlndpJ4Xt-8KxBwZo1WlUTcL7WKJZcuv5RS2d2kgeqBJd0xDnCNPVyzRlv55zANrzsLzQ6zCj5aCEdkg-bV90W2zBahar4a2wqcmmVewxjZgkLVG1bbBC64s4SlVvDxmGqqCUjOas5A8mp_l8aTWFMWU9iuoiIwMZDIqGsB3PJiFffHd-RzwPIOT-SHm9U_xk_xJO84DFUkHRv4s",
+      "icon": "bakery_dining",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-caixa-nata",
+      "name": "Caixa 6 Pastéis Nata",
+      "subtitle": "Caixa oferta pastelaria",
+      "category": "Pastelaria",
+      "price": 7.8,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrD5WxL5QHm6wsRVQyG75xotM6Su4P_SKB8nY4LulML3ycjzlndpJ4Xt-8KxBwZo1WlUTcL7WKJZcuv5RS2d2kgeqBJd0xDnCNPVyzRlv55zANrzsLzQ6zCj5aCEdkg-bV90W2zBahar4a2wqcmmVewxjZgkLVG1bbBC64s4SlVvDxmGqqCUjOas5A8mp_l8aTWFMWU9iuoiIwMZDIqGsB3PJiFffHd-RzwPIOT-SHm9U_xk_xJO84DFUkHRv4s",
+      "icon": "inventory_2",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-croissant",
+      "name": "Croissant Brioche",
+      "subtitle": "Massa folhada c/ manteiga",
+      "category": "Pastelaria",
+      "price": 1.85,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAEanNB9FP63PK4BdSOnGVKQ0khpe2LKZGgBUMcWUUUVSgXcUzca1zrPjkoU4U65tJ9EPmqVExVbLAsaXiD4yqpkShwgGM-FQrSDw0vSTELNhBAEVK34Xw51jW4yUXI0jXVyuSQhBhbuEUi5Y11U5IcgbqXCSNXO2AM_O5ETbwkV6s0R4-ziEmsB62LIwS3Nb8POGsqQpvLqU1EHMYyEIiSmJNFu8NvfpNqMqYBhgg",
+      "icon": "bakery_dining",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-cinnamon",
+      "name": "Rolo de Canela",
+      "subtitle": "Glaceado de baunilha & canela",
+      "category": "Pastelaria",
+      "price": 2.4,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDrVwfi_soOp1ZNfHz4UOWfmYjTY0KN91kBLQEKzdXh6ElugSPlATjJgmt2g9FOK6xQ2YVzXmhAHphGYb2ogHfOrqmgFADc6OUBi7eUeY0cTm67y4f7vLjG8Ts2PV1yHvydI1_LUmgaaeEBUW3WJC9DBWmTKoMnAhf_p5AvDba7INpCxoC2JJWBl72LIKYPPOC5RdyDU-Lw16Z1qbDyp2KsNGlTajnyVcPkEDf6PMA",
+      "icon": "bakery_dining",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-donut-choc",
+      "name": "Donut Chocolate Belga",
+      "subtitle": "Cobertura cacau 54%",
+      "category": "Pastelaria",
+      "price": 2.1,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDDDmqSYqgZTF3Nmu3rZ4pgl4npIbyZP_kVAMlgzWuvxKAQUBm1IFBlW1Z8u8K5wk62Cr-mz24nnC7-4oQnxDOSf8z2C0LukRXUfGxY_kM8LD-rhldQhL5RE-ypYAEh3K4aFJmLMoZxneB_zJ8L0Wfjbi6dFno2o44owyeyuZfQ34KZmDCfKCtRp7r7-a7iN1q9gcRg3fCk2XVIHyoTqLze5nz-uNupUXb1ZPuG_7c",
+      "icon": "cookie",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose",
+        "Soja"
+      ]
+    },
+    {
+      "id": "pr-donut-morango",
+      "name": "Donut Frutos Vermelhos",
+      "subtitle": "Glacê morango artesanal",
+      "category": "Pastelaria",
+      "price": 2.1,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCcbmMZdP7VfZsV-v9HTYZGeDnI_KaA3yEeq66MthPP1vmuomdVt4bAE5kQuavYO9Y-WbeF-x-KwR1VgjUbsOnr431COS6k0jKyRR4N6Hm2_Xbe2syWXeFMJjFsSb-gEUywVbFh_y_E1RbifgdZd8UmQbjkGzc1Em7epJBs8T9F-rYQlkh6sMhx43vepKOrzsm4JRHP-aP0SCQbd_DsyqsF2XyaWTrVCdi6As0l3i8",
+      "icon": "cookie",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-pao-mistura",
+      "name": "Pão de Mistura (Peso)",
+      "subtitle": "Massa mãe 48h fermentação",
+      "category": "Padaria & Pão",
+      "price": 2.6,
+      "ivaRate": 6,
+      "unit": "kg",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrBOS4b_VGlAczWQrfQG_tqxXfXvBPU4bk7cVHTulImNRU-eAZOBgrMvLx9llvTFT_EzkFvUGbRBewUIIAClV45YWRkuadw7zfo8FhZVhOP-8CoOxw35li-hIsCYMKjbFhLXtlCiMbUCkuoMyRRVeVJJ6p9VHqg-H-D8w5pqJ-xk-Ojnqa8OLSAUthf44QlWDJnFV9IZFQAAvThgTxqU0K24VohIi_4W-Lnz4Lx2lwSWmZ5t5Nv9",
+      "icon": "breakfast_dining",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-broa",
+      "name": "Broa de Milho Caseira",
+      "subtitle": "Farinha milho amarelo",
+      "category": "Padaria & Pão",
+      "price": 3.1,
+      "ivaRate": 6,
+      "unit": "kg",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrB0HWvlkGiCVPMcSZ30JNlDZG4z5xNLWcVACTO1uiKUohWMS81hn0srpcM4uZ-aiQ8uttRUJITFCc1Axc6-mPuuAiiv5XHTAHrBi1gaeEYBmYUEhiZN-2S_-bnbAhPlNCoja1SULff6raRblr8sywHZa_rJUDqOC_b8_FKnHiIyeS9Ke3D7PSJpvyp4_gWpXsurgrCMTZRtvIdtbX1orMaPEmFnIgHHCDuLpKOmobUQ2xD5Xo3lEg",
+      "icon": "breakfast_dining",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten"
+      ]
+    },
+    {
+      "id": "pr-sementes",
+      "name": "Pão 5 Sementes",
+      "subtitle": "Chia, linhaça, sésamo e girassol",
+      "category": "Padaria & Pão",
+      "price": 3.4,
+      "ivaRate": 6,
+      "unit": "kg",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrDiqTgjGkT3Ar6TlHyOJfnQ3nZY1VU7maNvZQ0i5LvVURSTAOs0A5gIecLR_T_4U2lDc8udwncC-N9rCq8ZjR8UMdI659cGPfxROKISLZQ1sflAr8RHXdit4ncmb9LltT0lNFktNg_Q0ybHt1RHyU4BDLFvbdlmwNvFPpEcIl8aear4GwDIFGLkRwJFPCJEfeIeIkG2QJfI7hnFbQ6Zm_MUWAtceUEmgTFJVtG7zmhIFGuVGBJz",
+      "icon": "grain",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten"
+      ]
+    },
+    {
+      "id": "pr-burger",
+      "name": "Hambúrguer Artesanal",
+      "subtitle": "Carne maturada 180g & brioche",
+      "category": "Salgados & Lanches",
+      "price": 11.5,
+      "ivaRate": 13,
+      "unit": "dose",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAeyrox14slv3AujuTPVGf6GxlE2Q1_j2Bh1dlLoUtZ14Y7tbPEGT2aZDBdXcybdI3xk8J1i3O5VJ6Fxf1evN5ktjWcM2UD1q0anl0GXd4YATyGGo1pUyTc19iTfxpxpVmLhf0S4Oea43xSuapnK0oKbemq8UsCp3d1HAEPOdAhBtjX0X8r_xNbkzZn7aTKTzq74_0Kwa420rprV6zpVO1_SSZyRsGXsmWAeaCOQi4",
+      "icon": "lunch_dining",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-club",
+      "name": "Sanduíche Club Doce Tejo",
+      "subtitle": "Frango grelhado, bacon & ovo",
+      "category": "Salgados & Lanches",
+      "price": 8.9,
+      "ivaRate": 13,
+      "unit": "dose",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCLodeNfVnI2CXxB_mUQlREn_O2CgsZjrH8gBCyQUqSSgbAJXAnddcHdDSLkR109UbPvcJY7ZqrJHiOWou6CdRNx2cJRCNOKcYH7mdv9lL0KKAxePLHQICUDHai8eU84DB-DFYH_rYfPGyLkDBkNZm9sKl2r3wxe0hsIcOqSySLyyg7xv8V8W3t1t4eQTOQJcDz8xl6hbc4AC5Nqha4pZAvBcZ_TDGrMe57qg9X0_Q",
+      "icon": "bakery_dining",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Ovos"
+      ]
+    },
+    {
+      "id": "pr-shawarma",
+      "name": "Wrap de Frango & Ervas",
+      "subtitle": "Pão sírio & molho iogurte",
+      "category": "Salgados & Lanches",
+      "price": 7.5,
+      "ivaRate": 13,
+      "unit": "dose",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBJGbQ9o-PMLF-yTHN1tEXOCi3NyhHxAPWpCFBcoyN8AfhVerxMyYP_tZ2DKY22tKR7Z3UlwO4J2jA4vPn3DM1q7b8dWxUrRR48uxhGrJcLdIB3t-4KzScjWL88y6QnTgKJidVE7opgxJ3fh3S7jwCPXHxtmrwYROywFSyCMMVg7BHmzL6Nd9kVa81C-_auLtGxxBEEwjHXmLcF5UJUEjTfnMGLg0T9G0-Ee3750Kk",
+      "icon": "tapas",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-quiche",
+      "name": "Quiche Lorraine (Fatia)",
+      "subtitle": "Bacon fumado e queijo Gruyère",
+      "category": "Salgados & Lanches",
+      "price": 3.8,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrBW2BEDilVry9AXEPaUieERolIkH0MDRvOUpPjekAI0D3_FNlIQHwKw7RQsPmyA6c0zYAhwvH-P9k5UWGtxU9XbaP8BOueJaHgKqi94Y6vEUrJDZFeZGaUudkcZfR-bABqOi7ghVlFwKz7ufDHs-IWtKZNAR-ImiiMnTRy7FLa5w5_kRObsp7TtdRwvvc4JEJ2xAjT5520hPerIyKK4mZX6s1NT0_6Cj4eItHySxe-NCs0p-F-HPTZ6fI8",
+      "icon": "pie_chart",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-salgados",
+      "name": "Sortido Salgados (4 un)",
+      "subtitle": "Rissóis, croquetes e empada",
+      "category": "Salgados & Lanches",
+      "price": 5.2,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrBur_BhkdqhWeuXW80npcODu6rfuEgG8X_MQI5PUmB8g3tYBwDYXcTZZAr64fshf3AF736Q4Tnmmjd2S4pl1KvKSx2Bwtxb81Y19RVejmHg2Gyohzn9JCdIHbPqx9pl6IgEoZvTiyubquJTeXxcIgXkUIwyr8Qc7kCfOzoYuDvjhJblqLCAbPk9aVbiLJRA8SRLs3eeb1CxAdNSy-T6FBt6qHnn7CQZxNseiXIISQnu_rWOJLFAaeuCTM8vU-g",
+      "icon": "tapas",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-capuccino",
+      "name": "Capuccino Cremoso",
+      "subtitle": "Blend arábica 100% & espuma",
+      "category": "Cafetaria",
+      "price": 2.3,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb6qVTG5ZL9BhEsslXhsSwN6FyAZ4eQBTcCfiNdv90PfFE38SasXsIazeOJE53QEmHIeaU_cIzagH1hkrs6Ycs9rtfyExB7WxyPQipahQ6w4qE_loVRAVz4Ldbi6ci3VWciW2PAvLLtkiv__HaPI7Lx6x6K-D9dXkYndg8ULfBTGIQM4swtD5BQA7EqmhKeHCCo98GlH0dZWXP47pzT_tskyVOMKnNvBlH_ieRGTU",
+      "icon": "coffee",
+      "sendToKitchen": false,
+      "allergens": [
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-cafe-gelado",
+      "name": "Café Gelado Caramelo",
+      "subtitle": "Espresso duplo & leite frio",
+      "category": "Bebidas Frias",
+      "price": 3.2,
+      "ivaRate": 23,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCjD9zEhB7-OuRevlCApck5eZLJ-3TP4YMqBGE0lIaoCbcBKj4yCIBotwFPYqxQlWKjM_lCtV6aS3pK4zgeSw6PAd0_7hf6AMZAWdw2TJvRk55eXcrLxd9ZL2wfRyPl_NyHE8aC2QTP8Ha7oHhflExpFlBsE8S3ulOt16Up-DYVFA8KsZtuGvIr7gnjM2inEuWTsToBoxfM-xcOWbBRri307NRErpgJppP8bG7ZMIM",
+      "icon": "local_cafe",
+      "sendToKitchen": false,
+      "allergens": [
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-choc-gelado",
+      "name": "Chocolate Frio Artesanal",
+      "subtitle": "Cacau belga & natas frescas",
+      "category": "Bebidas Frias",
+      "price": 3.5,
+      "ivaRate": 23,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB0WgHHrBvmqM8BOckcPrg3nOE-Slc81x9axUxJM0k6l8I3y52K5vqyPivMnYEo-ggQVcCes7KjaAM3B9ZpiXkXL-RPa3hddNLgwyWOiZNySaPscF5cG28XN5ehfyPAVAU8BiQTUOAxNOr5wLzjdlYgb_YmM5qyhTOoaTHL0zKoVkrn0iJ-7cMmiG1OrVBbnZFIs1fj4XGpfl598Z10adZzm6olFXT15BqW9CFMVM0",
+      "icon": "local_drink",
+      "sendToKitchen": false,
+      "allergens": [
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-cha-gelado",
+      "name": "Chá Frio Pêssego & Hortelã",
+      "subtitle": "Infusão natural sem açúcar",
+      "category": "Bebidas Frias",
+      "price": 2.6,
+      "ivaRate": 23,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBKogGqBuON60M0811yvTQLWzSnVMWI1BHh08YcPN88hKOWzkbBP_XKJPI6mNbdT6PlPaBu2G3HReCRzBF0uVM4pDB3fOR2fstL9hiiMiI-Sy2F8joTh61S2r1uXmK3WyHEHnwlS9j-ROX7tErD36LIVsrICMAbFrpVSoOLS-YgME-oxHOxxOqlJxweOsbRFii1G2haDhy7zSqqew8Z5tQXNpa2PWHwTr9deeY_Y8E",
+      "icon": "emoji_food_beverage",
+      "sendToKitchen": false
+    },
+    {
+      "id": "pr-matcha",
+      "name": "Matcha Latte Uji",
+      "subtitle": "Bebida vegetal de aveia",
+      "category": "Cafetaria",
+      "price": 3.6,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuALuSS2Qk6Q2w-u0EqtDnVAyOlWZHvCXki8htXj2Fsru6BRG4YRTe7Fln8WBqPb5vW_CjO394KWvBgio1h-Ey0_2SGAVGngNJgAyOulTX8VtcyyHIqP4qJDk0JErguISfv5_08RGJw0kA0HxS5_iaa502FcV5UiJW_vHiKX41JbmfwQYUpNZ9cWz6iYZ7Ee1z1wBBqppWlOqw4hHXzAPmnLukdco3TH6A2wAGge5Q4",
+      "icon": "coffee",
+      "sendToKitchen": false
+    },
+    {
+      "id": "pr-red-velvet",
+      "name": "Fatia Bolo Red Velvet",
+      "subtitle": "Creme mascarpone & baunilha",
+      "category": "Bolos à Fatia",
+      "price": 4.2,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrD2hoRM9Qaej5BPgnRrojJWd_BQy4PjVz3QhZ6i3t7Zu68UMu0R2p2JSvHRxCq6N7ej4WljQy8CR5EibupVZGGL2bvMQzgjNXhQ27YS7-Z0079P8LvNNCp-iQ2I-UKtK3djbZr4__u3Wsmhep6QXqeB8sdE-0klTSxAb5AYo3feDRSIPJCWdT1QcFRb9vaRDmjML1cZyCGN0iswS8WgAWHTghnGHX1-J9_PjzLN4QskvG_JLNxSahMzRA",
+      "icon": "cake",
+      "sendToKitchen": false,
+      "isCakeOrderable": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-brigadeiro",
+      "name": "Fatia Bolo Brigadeiro",
+      "subtitle": "Chocolate negro 70% & granulado",
+      "category": "Bolos à Fatia",
+      "price": 4.4,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrB1pS74QX0u-_igmwNxOyl-XNBV16s27ChywMHVMYe3DSS4wT5wpkyoVOf69EHRfn5_F-aOjqkNSvoREwVExmHCrG8pOlSLRt9ZBjcWtTtmMUhAI8g2ngKU6SZkOpMiAeFxPv_05lAJpavC_8JflkM4PXITXozo5waoEzJEu4IRqrNL3aLBCEi494re1Czrn0vChqMEZ1_sxDhcwCbqi5WHwZa3EMuods8V1A98pIrLDOckM_Zu47ex4Dk",
+      "icon": "cake",
+      "sendToKitchen": false,
+      "isCakeOrderable": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-tarte-amendoa",
+      "name": "Fatia Tarte de Amêndoa",
+      "subtitle": "Caramelo dourado & lâminas",
+      "category": "Bolos à Fatia",
+      "price": 3.5,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrAZTZjH5xj2liujdHSY9I9A-HpC8DduHLgKU67C9oL3VmHP29Q5KRV_KvBfyFv3tTYubhXM6oIych28Q6Jbl1kZAyZk1n4_XFOh1YDihJ79BZ3NWKvKKjhlzX3B7TrSexzz6J2YJBZPwLqAJ68APCl13bvT9QfMBgC6wv4ZmFaVlL3OKmLRMZEVfEPQhGqwWBsgumOJ7cqu46GlvSvXbTUw8mZi4QQIZrEgbUZvivbPRKFUXhsQEoAR",
+      "icon": "cake",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose",
+        "Frutos Secos"
+      ]
+    },
+    {
+      "id": "pr-semifrio",
+      "name": "Semifrio Frutos Silvestres",
+      "subtitle": "Mousse framboesa & mirtilo",
+      "category": "Bolos à Fatia",
+      "price": 4.1,
+      "ivaRate": 13,
+      "unit": "un",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrDgb1pZCk5VPO_C2tOzluWhQJ6CeM5zunERUFutR5PlbPZZh_heC9DWj3ASSkZEXQGx9sa8liOKqjA_8HglMbiY7S7mfekgqlcNjl84nWALFjbZHl2x3FGXCfDDb08W2vx1v1a5c7joqUAbN7aevaNA4AtIgfMl7pUElFw0170ThrxHC9WNH3kHGWV5zLKhlQumhMpjw4GSzajTkmMt7oz44APJiVyZRbm9tP0PD_9uUj9lVG5Y1MB3mpc",
+      "icon": "icecream",
+      "sendToKitchen": false,
+      "isCakeOrderable": true,
+      "allergens": [
+        "Glúten",
+        "Lactose"
+      ]
+    },
+    {
+      "id": "pr-menu-peq",
+      "name": "Menu Pequeno-Almoço",
+      "subtitle": "Croissant + Sumo Laranja + Meia de Leite",
+      "category": "Menus & Combos",
+      "price": 5.5,
+      "ivaRate": 13,
+      "unit": "menu",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrDGP-jDzjkqLeXXxdXIaJsCIanvmGwbUl3chVToo0GGwl0ajw7XmOUVNx3fVzi5hiqzrNUuqTZzl9daYdaLihLoNxE60c8S48AP7HhoARQZcmw-vRV61__-wk3LwVlgtx9hw4_DZINCnsipKzOzuExtQntKW5IF_I9MRuLPsiFBLGk-V4lvmUMOuEGu4NZ00S75Bkmmr25RnyVseAmkoF7UufEeSHzkiC9byMd_yNbzP5ViAkTNpPcOEAJE1_-1",
+      "icon": "restaurant_menu",
+      "sendToKitchen": true,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ],
+      "popular": true
+    },
+    {
+      "id": "pr-menu-lanche",
+      "name": "Menu Lanche Chiado",
+      "subtitle": "2 Pastéis Nata + Capuccino ou Chá",
+      "category": "Menus & Combos",
+      "price": 4.8,
+      "ivaRate": 13,
+      "unit": "menu",
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrD7Rlyp8iO-eUthrCgZZ2u5yNdcaBTl1ZVwgGg5BDs-KNcn0NcYlA1BU7RwEWBYI9EOzDrZK6HKnR1Spt_8zvVGyjpmpUTeWjiOCunAZQ1r04nf4fVgtxiuixntqGOkMuJewIUrLTwbJSddal-CD1XkBWls_G01SPgGjqN9rZ_RQ1mHVwJ54AGZJVhwK4cu305L9I1DF3vttU54m-3MwKtckcaeuk9VqlV8Jt7B0_bzgupld9LD",
+      "icon": "restaurant_menu",
+      "sendToKitchen": false,
+      "allergens": [
+        "Glúten",
+        "Ovos",
+        "Lactose"
+      ]
+    }
+  ],
+  "INITIAL_RECIPES": [
+    {
+      "id": "rec-nata",
+      "name": "Pastel de Nata Tradicional",
+      "category": "Pastelaria Fina",
+      "yieldLabel": "24 unidades / fornada",
+      "yieldCount": 24,
+      "prepMinutes": 14,
+      "ovenTemp": "285°C",
+      "salePriceUnit": 1.4,
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrD5WxL5QHm6wsRVQyG75xotM6Su4P_SKB8nY4LulML3ycjzlndpJ4Xt-8KxBwZo1WlUTcL7WKJZcuv5RS2d2kgeqBJd0xDnCNPVyzRlv55zANrzsLzQ6zCj5aCEdkg-bV90W2zBahar4a2wqcmmVewxjZgkLVG1bbBC64s4SlVvDxmGqqCUjOas5A8mp_l8aTWFMWU9iuoiIwMZDIqGsB3PJiFffHd-RzwPIOT-SHm9U_xk_xJO84DFUkHRv4s",
+      "ingredients": [
+        {
+          "stockId": "st-leite",
+          "name": "Leite Gordo Fresco",
+          "qtyPerBatch": 1.2,
+          "unit": "L",
+          "unitCost": 1.05
+        },
+        {
+          "stockId": "st-croissant",
+          "name": "Massa Folhada Manteiga",
+          "qtyPerBatch": 0.9,
+          "unit": "kg",
+          "unitCost": 3.4
+        },
+        {
+          "stockId": "ing-gema",
+          "name": "Gemas Pasteurizadas",
+          "qtyPerBatch": 0.48,
+          "unit": "kg",
+          "unitCost": 4.8
+        },
+        {
+          "stockId": "ing-acucar",
+          "name": "Açúcar Refinado & Canela",
+          "qtyPerBatch": 0.55,
+          "unit": "kg",
+          "unitCost": 1.35
+        }
+      ]
+    },
+    {
+      "id": "rec-croissant",
+      "name": "Croissant Brioche Francês",
+      "category": "Viennoiserie",
+      "yieldLabel": "16 unidades / fornada",
+      "yieldCount": 16,
+      "prepMinutes": 18,
+      "ovenTemp": "195°C",
+      "salePriceUnit": 1.85,
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAEanNB9FP63PK4BdSOnGVKQ0khpe2LKZGgBUMcWUUUVSgXcUzca1zrPjkoU4U65tJ9EPmqVExVbLAsaXiD4yqpkShwgGM-FQrSDw0vSTELNhBAEVK34Xw51jW4yUXI0jXVyuSQhBhbuEUi5Y11U5IcgbqXCSNXO2AM_O5ETbwkV6s0R4-ziEmsB62LIwS3Nb8POGsqQpvLqU1EHMYyEIiSmJNFu8NvfpNqMqYBhgg",
+      "ingredients": [
+        {
+          "stockId": "st-croissant",
+          "name": "Farinha T55 Brioche",
+          "qtyPerBatch": 1.1,
+          "unit": "kg",
+          "unitCost": 1.45
+        },
+        {
+          "stockId": "st-leite",
+          "name": "Manteiga AOP Lâminas",
+          "qtyPerBatch": 0.45,
+          "unit": "kg",
+          "unitCost": 7.2
+        },
+        {
+          "stockId": "ing-ovo",
+          "name": "Ovo Líquido Pincel",
+          "qtyPerBatch": 0.18,
+          "unit": "L",
+          "unitCost": 3.1
+        }
+      ]
+    },
+    {
+      "id": "rec-brigadeiro",
+      "name": "Bolo Brigadeiro Belga (Inteiro)",
+      "category": "Bolos & Pastelaria",
+      "yieldLabel": "12 fatias / bolo",
+      "yieldCount": 12,
+      "prepMinutes": 42,
+      "ovenTemp": "175°C",
+      "salePriceUnit": 4.4,
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrB1pS74QX0u-_igmwNxOyl-XNBV16s27ChywMHVMYe3DSS4wT5wpkyoVOf69EHRfn5_F-aOjqkNSvoREwVExmHCrG8pOlSLRt9ZBjcWtTtmMUhAI8g2ngKU6SZkOpMiAeFxPv_05lAJpavC_8JflkM4PXITXozo5waoEzJEu4IRqrNL3aLBCEi494re1Czrn0vChqMEZ1_sxDhcwCbqi5WHwZa3EMuods8V1A98pIrLDOckM_Zu47ex4Dk",
+      "ingredients": [
+        {
+          "stockId": "st-leite",
+          "name": "Leite Condensado & Natas",
+          "qtyPerBatch": 1.2,
+          "unit": "kg",
+          "unitCost": 3.6
+        },
+        {
+          "stockId": "ing-cacau",
+          "name": "Cacau em Pó 70% Belga",
+          "qtyPerBatch": 0.35,
+          "unit": "kg",
+          "unitCost": 9.2
+        },
+        {
+          "stockId": "ing-farinha",
+          "name": "Farinha & Ovos Pão-de-Ló",
+          "qtyPerBatch": 0.85,
+          "unit": "kg",
+          "unitCost": 2.1
+        }
+      ]
+    },
+    {
+      "id": "rec-pao-deus",
+      "name": "Pão de Deus c/ Coco",
+      "category": "Padaria Doce",
+      "yieldLabel": "20 unidades / fornada",
+      "yieldCount": 20,
+      "prepMinutes": 22,
+      "ovenTemp": "200°C",
+      "salePriceUnit": 1.65,
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuDrVwfi_soOp1ZNfHz4UOWfmYjTY0KN91kBLQEKzdXh6ElugSPlATjJgmt2g9FOK6xQ2YVzXmhAHphGYb2ogHfOrqmgFADc6OUBi7eUeY0cTm67y4f7vLjG8Ts2PV1yHvydI1_LUmgaaeEBUW3WJC9DBWmTKoMnAhf_p5AvDba7INpCxoC2JJWBl72LIKYPPOC5RdyDU-Lw16Z1qbDyp2KsNGlTajnyVcPkEDf6PMA",
+      "ingredients": [
+        {
+          "stockId": "ing-farinha",
+          "name": "Farinha Força Brioche",
+          "qtyPerBatch": 1.4,
+          "unit": "kg",
+          "unitCost": 1.3
+        },
+        {
+          "stockId": "ing-coco",
+          "name": "Coco Ralado & Açúcar",
+          "qtyPerBatch": 0.45,
+          "unit": "kg",
+          "unitCost": 4.1
+        },
+        {
+          "stockId": "st-leite",
+          "name": "Leite & Fermento Fresco",
+          "qtyPerBatch": 0.5,
+          "unit": "L",
+          "unitCost": 1.05
+        }
+      ]
+    },
+    {
+      "id": "rec-queijada",
+      "name": "Queijada de Sintra & Requeijão",
+      "category": "Pastelaria Regional",
+      "yieldLabel": "18 unidades / fornada",
+      "yieldCount": 18,
+      "prepMinutes": 20,
+      "ovenTemp": "215°C",
+      "salePriceUnit": 1.75,
+      "image": "https://lh3.googleusercontent.com/aida/ALJJyrAZTZjH5xj2liujdHSY9I9A-HpC8DduHLgKU67C9oL3VmHP29Q5KRV_KvBfyFv3tTYubhXM6oIych28Q6Jbl1kZAyZk1n4_XFOh1YDihJ79BZ3NWKvKKjhlzX3B7TrSexzz6J2YJBZPwLqAJ68APCl13bvT9QfMBgC6wv4ZmFaVlL3OKmLRMZEVfEPQhGqwWBsgumOJ7cqu46GlvSvXbTUw8mZi4QQIZrEgbUZvivbPRKFUXhsQEoAR",
+      "ingredients": [
+        {
+          "stockId": "st-leite",
+          "name": "Requeijão Fresco Ovelha",
+          "qtyPerBatch": 0.75,
+          "unit": "kg",
+          "unitCost": 5.2
+        },
+        {
+          "stockId": "ing-gema",
+          "name": "Ovos & Açúcar Fino",
+          "qtyPerBatch": 0.6,
+          "unit": "kg",
+          "unitCost": 2.8
+        }
+      ]
+    },
+    {
+      "id": "rec-berlim",
+      "name": "Bola de Berlim Creme",
+      "category": "Pastelaria Fina",
+      "yieldLabel": "18 unidades / lote",
+      "yieldCount": 18,
+      "prepMinutes": 25,
+      "ovenTemp": "180°C",
+      "salePriceUnit": 1.9,
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCcbmMZdP7VfZsV-v9HTYZGeDnI_KaA3yEeq66MthPP1vmuomdVt4bAE5kQuavYO9Y-WbeF-x-KwR1VgjUbsOnr431COS6k0jKyRR4N6Hm2_Xbe2syWXeFMJjFsSb-gEUywVbFh_y_E1RbifgdZd8UmQbjkGzc1Em7epJBs8T9F-rYQlkh6sMhx43vepKOrzsm4JRHP-aP0SCQbd_DsyqsF2XyaWTrVCdi6As0l3i8",
+      "ingredients": [
+        {
+          "stockId": "ing-farinha",
+          "name": "Massa Brioche Levedada",
+          "qtyPerBatch": 1.25,
+          "unit": "kg",
+          "unitCost": 1.55
+        },
+        {
+          "stockId": "st-leite",
+          "name": "Creme Pasteleiro Baunilha",
+          "qtyPerBatch": 0.9,
+          "unit": "kg",
+          "unitCost": 2.4
+        }
+      ]
+    }
+  ],
+  "INITIAL_STAFF": [
+    {
+      "id": "st-1",
+      "name": "Ana Paula",
+      "initials": "AP",
+      "role": "Gerente de Turno",
+      "avatarBg": "bg-brand-800",
+      "pin": "1234",
+      "defaultScreen": "mesas",
+      "allowedScreens": [
+        "mesas",
+        "balcao",
+        "pedido",
+        "kds",
+        "encomendas",
+        "stocks",
+        "producao",
+        "quebras",
+        "fornecedores",
+        "analytics",
+        "clientes",
+        "zreport",
+        "fiscal",
+        "definicoes"
+      ],
+      "active": true
+    },
+    {
+      "id": "st-2",
+      "name": "Carlos M.",
+      "initials": "CM",
+      "role": "Chefe de Sala / Mesas",
+      "avatarBg": "bg-sky-700",
+      "pin": "2345",
+      "defaultScreen": "mesas",
+      "allowedScreens": [
+        "mesas",
+        "pedido",
+        "balcao",
+        "encomendas",
+        "clientes",
+        "zreport"
+      ],
+      "active": true
+    },
+    {
+      "id": "st-3",
+      "name": "Beatriz S.",
+      "initials": "BS",
+      "role": "Caixa & Balcão",
+      "avatarBg": "bg-amber-800",
+      "pin": "3456",
+      "defaultScreen": "balcao",
+      "allowedScreens": [
+        "balcao",
+        "mesas",
+        "pedido",
+        "encomendas",
+        "clientes",
+        "zreport"
+      ],
+      "active": true
+    },
+    {
+      "id": "st-4",
+      "name": "Tiago R.",
+      "initials": "TR",
+      "role": "Pasteleiro / Forno",
+      "avatarBg": "bg-violet-700",
+      "pin": "4567",
+      "defaultScreen": "kds",
+      "allowedScreens": [
+        "kds",
+        "producao",
+        "stocks",
+        "quebras",
+        "fornecedores",
+        "encomendas"
+      ],
+      "active": true
+    },
+    {
+      "id": "st-5",
+      "name": "Sofia L.",
+      "initials": "SL",
+      "role": "Atendimento Balcão",
+      "avatarBg": "bg-emerald-800",
+      "pin": "5678",
+      "defaultScreen": "balcao",
+      "allowedScreens": [
+        "balcao",
+        "mesas",
+        "pedido",
+        "clientes"
+      ],
+      "active": true
+    }
+  ],
+  "INITIAL_STOCKS": [
+    {
+      "id": "st-barril",
+      "sku": "BEB-001",
+      "name": "Barril Cerveja Artesanal 50L",
+      "category": "Bebidas & Pressão",
+      "unit": "un",
+      "currentQty": 2,
+      "minQty": 3,
+      "unitCost": 84.5,
+      "supplier": "Cervejeira Lusitana",
+      "lastUpdated": "Hoje 08:30",
+      "icon": "sports_bar"
+    },
+    {
+      "id": "st-pao-brioche",
+      "sku": "PAD-014",
+      "name": "Pão Hambúrguer Brioche (Pack 12)",
+      "category": "Padaria",
+      "unit": "emb",
+      "currentQty": 4,
+      "minQty": 6,
+      "unitCost": 5.4,
+      "supplier": "Moagem Ceres S.A.",
+      "lastUpdated": "Hoje 07:15",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAeyrox14slv3AujuTPVGf6GxlE2Q1_j2Bh1dlLoUtZ14Y7tbPEGT2aZDBdXcybdI3xk8J1i3O5VJ6Fxf1evN5ktjWcM2UD1q0anl0GXd4YATyGGo1pUyTc19iTfxpxpVmLhf0S4Oea43xSuapnK0oKbemq8UsCp3d1HAEPOdAhBtjX0X8r_xNbkzZn7aTKTzq74_0Kwa420rprV6zpVO1_SSZyRsGXsmWAeaCOQi4",
+      "icon": "lunch_dining"
+    },
+    {
+      "id": "st-croissant",
+      "sku": "PAD-022",
+      "name": "Croissant Tradicional Cru (Cx 40)",
+      "category": "Padaria",
+      "unit": "emb",
+      "currentQty": 7,
+      "minQty": 4,
+      "unitCost": 19.2,
+      "supplier": "Moagem Ceres S.A.",
+      "lastUpdated": "Hoje 06:40",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAEanNB9FP63PK4BdSOnGVKQ0khpe2LKZGgBUMcWUUUVSgXcUzca1zrPjkoU4U65tJ9EPmqVExVbLAsaXiD4yqpkShwgGM-FQrSDw0vSTELNhBAEVK34Xw51jW4yUXI0jXVyuSQhBhbuEUi5Y11U5IcgbqXCSNXO2AM_O5ETbwkV6s0R4-ziEmsB62LIwS3Nb8POGsqQpvLqU1EHMYyEIiSmJNFu8NvfpNqMqYBhgg",
+      "icon": "bakery_dining"
+    },
+    {
+      "id": "st-cafe",
+      "sku": "CAF-003",
+      "name": "Café Grão Especial Lote Chiado 1kg",
+      "category": "Cafetaria",
+      "unit": "kg",
+      "currentQty": 18,
+      "minQty": 8,
+      "unitCost": 16.8,
+      "supplier": "Torrefação Delta",
+      "lastUpdated": "Ontem 18:10",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb6qVTG5ZL9BhEsslXhsSwN6FyAZ4eQBTcCfiNdv90PfFE38SasXsIazeOJE53QEmHIeaU_cIzagH1hkrs6Ycs9rtfyExB7WxyPQipahQ6w4qE_loVRAVz4Ldbi6ci3VWciW2PAvLLtkiv__HaPI7Lx6x6K-D9dXkYndg8ULfBTGIQM4swtD5BQA7EqmhKeHCCo98GlH0dZWXP47pzT_tskyVOMKnNvBlH_ieRGTU",
+      "icon": "coffee"
+    },
+    {
+      "id": "st-leite",
+      "sku": "CAF-011",
+      "name": "Leite Gordo Vigor 1L (Cx 12)",
+      "category": "Cafetaria",
+      "unit": "L",
+      "currentQty": 11,
+      "minQty": 15,
+      "unitCost": 1.05,
+      "supplier": "Lacticínios do Prado",
+      "lastUpdated": "Hoje 08:05",
+      "icon": "local_drink"
+    },
+    {
+      "id": "st-rolos",
+      "sku": "CON-008",
+      "name": "Rolos Térmicos POS 80mm",
+      "category": "Consumíveis",
+      "unit": "rolo",
+      "currentQty": 24,
+      "minQty": 10,
+      "unitCost": 1.25,
+      "supplier": "Papelaria Central",
+      "lastUpdated": "12 Mai",
+      "icon": "receipt_long"
+    },
+    {
+      "id": "st-toalhas",
+      "sku": "CON-019",
+      "name": "Toalhas Papel Kraft Mesa (500 un)",
+      "category": "Consumíveis",
+      "unit": "emb",
+      "currentQty": 9,
+      "minQty": 5,
+      "unitCost": 7.9,
+      "supplier": "Papelaria Central",
+      "lastUpdated": "10 Mai",
+      "icon": "layers"
+    },
+    {
+      "id": "st-sabao",
+      "sku": "CON-031",
+      "name": "Sabão Líquido Desinfetante HACCP 5L",
+      "category": "Consumíveis",
+      "unit": "un",
+      "currentQty": 3,
+      "minQty": 2,
+      "unitCost": 14.5,
+      "supplier": "HigieneTejo Lda.",
+      "lastUpdated": "09 Mai",
+      "icon": "sanitizer"
+    },
+    {
+      "id": "st-toalhetes",
+      "sku": "CON-045",
+      "name": "Toalhetes de Mãos em V (Fardo 20)",
+      "category": "Consumíveis",
+      "unit": "emb",
+      "currentQty": 1,
+      "minQty": 3,
+      "unitCost": 18,
+      "supplier": "HigieneTejo Lda.",
+      "lastUpdated": "Hoje 09:10",
+      "icon": "cleaning_services"
+    }
+  ],
+  "INITIAL_STORE_SETTINGS": {
+    "name": "Pastelaria & Padaria Doce Tejo",
+    "tagline": "Terminal #01 Chiado",
+    "nif": "509 482 110",
+    "address": "Rua Garrett, 84 — Chiado, 1200-204 Lisboa",
+    "phone": "213 460 920",
+    "atSeries": "JF84K29 • Série 2026A",
+    "printerBalcao": "EPSON TM-T88VII (Balcão 01)",
+    "printerCozinha": "STAR TSP143III LAN (Cozinha/Forno)",
+    "autoPrintReceipt": true,
+    "autoSendAtWebservice": true,
+    "ivaReduced": 6,
+    "ivaIntermediate": 13,
+    "ivaNormal": 23,
+    "ivaRates": [
+      {
+        "id": "iva-red",
+        "name": "Taxa Reduzida",
+        "rate": 6,
+        "code": "RED"
+      },
+      {
+        "id": "iva-int",
+        "name": "Taxa Intermédia",
+        "rate": 13,
+        "code": "INT"
+      },
+      {
+        "id": "iva-nor",
+        "name": "Taxa Normal",
+        "rate": 23,
+        "code": "NOR"
+      }
+    ],
+    "categories": [
+      "Pastelaria",
+      "Padaria & Pão",
+      "Salgados & Lanches",
+      "Cafetaria",
+      "Bebidas Frias",
+      "Bolos à Fatia",
+      "Menus & Combos",
+      "Hambúrgueres",
+      "Sanduíches"
+    ],
+    "tableAreas": [
+      "Salão Principal",
+      "Esplanada",
+      "Balcão",
+      "Sala Privada"
+    ],
+    "brandIcon": "bakery_dining",
+    "theme": {
+      "primaryColor": "#00a6b4",
+      "canvasColor": "#eef2f6",
+      "railStyle": "brand",
+      "cornerStyle": "rounded"
+    }
+  },
+  "INITIAL_SUPPLIER_INVOICES": [
+    {
+      "id": "sup-1",
+      "invoiceNumber": "FT-MC/2026/0891",
+      "supplierName": "Moagem Ceres S.A.",
+      "supplierNif": "501 224 910",
+      "date": "Hoje 07:10",
+      "itemsSummary": "Farinha T55 (50kg), Pão Brioche (12x)",
+      "total": 198.4,
+      "ivaTotal": 11.23,
+      "status": "Pago"
+    },
+    {
+      "id": "sup-2",
+      "invoiceNumber": "FT-LP/2026/4412",
+      "supplierName": "Lacticínios do Prado",
+      "supplierNif": "504 712 308",
+      "date": "Hoje 08:00",
+      "itemsSummary": "Leite Vigor 1L (48un), Manteiga AOP (10kg)",
+      "total": 142.6,
+      "ivaTotal": 8.07,
+      "status": "Pago"
+    },
+    {
+      "id": "sup-3",
+      "invoiceNumber": "FT-TD/2026/1190",
+      "supplierName": "Torrefação Delta",
+      "supplierNif": "500 288 450",
+      "date": "Ontem 17:45",
+      "itemsSummary": "Café Grão Lote Chiado (15kg)",
+      "total": 252,
+      "ivaTotal": 47.12,
+      "status": "Em Conferência"
+    },
+    {
+      "id": "sup-4",
+      "invoiceNumber": "FT-AA/2026/0329",
+      "supplierName": "Açucareira Atlântica",
+      "supplierNif": "502 910 112",
+      "date": "12 Mai",
+      "itemsSummary": "Açúcar Fino (25kg), Cacau 70% (5kg)",
+      "total": 118.9,
+      "ivaTotal": 14.3,
+      "status": "Pendente"
+    }
+  ],
+  "INITIAL_TABLES": [
+    {
+      "id": "t-1",
+      "code": "M-01",
+      "area": "Salão Principal",
+      "seats": 4,
+      "status": "Ocupada",
+      "occupiedSince": "12:18",
+      "guests": 3,
+      "waiter": "Carlos M.",
+      "cart": [
+        {
+          "id": "c1",
+          "productId": "pr-menu-peq",
+          "name": "Menu Pequeno-Almoço",
+          "unitPrice": 5.5,
+          "qty": 2,
+          "unit": "menu",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c2",
+          "productId": "pr-nata",
+          "name": "Pastel de Nata",
+          "unitPrice": 1.4,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-2",
+      "code": "M-02",
+      "area": "Salão Principal",
+      "seats": 4,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-3",
+      "code": "M-03",
+      "area": "Salão Principal",
+      "seats": 6,
+      "status": "Ocupada",
+      "occupiedSince": "12:42",
+      "guests": 5,
+      "waiter": "Ana Paula",
+      "cart": [
+        {
+          "id": "c3-1",
+          "productId": "pr-burger",
+          "name": "Hambúrguer Artesanal",
+          "unitPrice": 11.5,
+          "qty": 6,
+          "unit": "dose",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAeyrox14slv3AujuTPVGf6GxlE2Q1_j2Bh1dlLoUtZ14Y7tbPEGT2aZDBdXcybdI3xk8J1i3O5VJ6Fxf1evN5ktjWcM2UD1q0anl0GXd4YATyGGo1pUyTc19iTfxpxpVmLhf0S4Oea43xSuapnK0oKbemq8UsCp3d1HAEPOdAhBtjX0X8r_xNbkzZn7aTKTzq74_0Kwa420rprV6zpVO1_SSZyRsGXsmWAeaCOQi4",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-2",
+          "productId": "pr-club",
+          "name": "Sanduíche Club Doce Tejo",
+          "unitPrice": 8.9,
+          "qty": 5,
+          "unit": "dose",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCLodeNfVnI2CXxB_mUQlREn_O2CgsZjrH8gBCyQUqSSgbAJXAnddcHdDSLkR109UbPvcJY7ZqrJHiOWou6CdRNx2cJRCNOKcYH7mdv9lL0KKAxePLHQICUDHai8eU84DB-DFYH_rYfPGyLkDBkNZm9sKl2r3wxe0hsIcOqSySLyyg7xv8V8W3t1t4eQTOQJcDz8xl6hbc4AC5Nqha4pZAvBcZ_TDGrMe57qg9X0_Q",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-3",
+          "productId": "pr-shawarma",
+          "name": "Wrap de Frango & Ervas",
+          "unitPrice": 7.5,
+          "qty": 4,
+          "unit": "dose",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBJGbQ9o-PMLF-yTHN1tEXOCi3NyhHxAPWpCFBcoyN8AfhVerxMyYP_tZ2DKY22tKR7Z3UlwO4J2jA4vPn3DM1q7b8dWxUrRR48uxhGrJcLdIB3t-4KzScjWL88y6QnTgKJidVE7opgxJ3fh3S7jwCPXHxtmrwYROywFSyCMMVg7BHmzL6Nd9kVa81C-_auLtGxxBEEwjHXmLcF5UJUEjTfnMGLg0T9G0-Ee3750Kk",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-4",
+          "productId": "pr-brigadeiro",
+          "name": "Fatia Bolo Brigadeiro",
+          "unitPrice": 4.4,
+          "qty": 5,
+          "unit": "un",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida/ALJJyrB1pS74QX0u-_igmwNxOyl-XNBV16s27ChywMHVMYe3DSS4wT5wpkyoVOf69EHRfn5_F-aOjqkNSvoREwVExmHCrG8pOlSLRt9ZBjcWtTtmMUhAI8g2ngKU6SZkOpMiAeFxPv_05lAJpavC_8JflkM4PXITXozo5waoEzJEu4IRqrNL3aLBCEi494re1Czrn0vChqMEZ1_sxDhcwCbqi5WHwZa3EMuods8V1A98pIrLDOckM_Zu47ex4Dk",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-5",
+          "productId": "pr-capuccino",
+          "name": "Capuccino Cremoso",
+          "unitPrice": 2.3,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBb6qVTG5ZL9BhEsslXhsSwN6FyAZ4eQBTcCfiNdv90PfFE38SasXsIazeOJE53QEmHIeaU_cIzagH1hkrs6Ycs9rtfyExB7WxyPQipahQ6w4qE_loVRAVz4Ldbi6ci3VWciW2PAvLLtkiv__HaPI7Lx6x6K-D9dXkYndg8ULfBTGIQM4swtD5BQA7EqmhKeHCCo98GlH0dZWXP47pzT_tskyVOMKnNvBlH_ieRGTU",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-6",
+          "productId": "pr-cha-gelado",
+          "name": "Chá Frio Pêssego & Hortelã",
+          "unitPrice": 2.6,
+          "qty": 1,
+          "unit": "un",
+          "ivaRate": 23,
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBKogGqBuON60M0811yvTQLWzSnVMWI1BHh08YcPN88hKOWzkbBP_XKJPI6mNbdT6PlPaBu2G3HReCRzBF0uVM4pDB3fOR2fstL9hiiMiI-Sy2F8joTh61S2r1uXmK3WyHEHnwlS9j-ROX7tErD36LIVsrICMAbFrpVSoOLS-YgME-oxHOxxOqlJxweOsbRFii1G2haDhy7zSqqew8Z5tQXNpa2PWHwTr9deeY_Y8E",
+          "sentToKitchen": true
+        },
+        {
+          "id": "c3-7",
+          "productId": "pr-nata",
+          "name": "Pastel de Nata",
+          "unitPrice": 1.4,
+          "qty": 2,
+          "unit": "un",
+          "ivaRate": 13,
+          "image": "https://lh3.googleusercontent.com/aida/ALJJyrD5WxL5QHm6wsRVQyG75xotM6Su4P_SKB8nY4LulML3ycjzlndpJ4Xt-8KxBwZo1WlUTcL7WKJZcuv5RS2d2kgeqBJd0xDnCNPVyzRlv55zANrzsLzQ6zCj5aCEdkg-bV90W2zBahar4a2wqcmmVewxjZgkLVG1bbBC64s4SlVvDxmGqqCUjOas5A8mp_l8aTWFMWU9iuoiIwMZDIqGsB3PJiFffHd-RzwPIOT-SHm9U_xk_xJO84DFUkHRv4s",
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-4",
+      "code": "M-04",
+      "area": "Salão Principal",
+      "seats": 2,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-5",
+      "code": "M-05",
+      "area": "Salão Principal",
+      "seats": 4,
+      "status": "Conta Pedida",
+      "occupiedSince": "11:55",
+      "guests": 4,
+      "waiter": "Carlos M.",
+      "cart": [
+        {
+          "id": "c5-1",
+          "productId": "pr-quiche",
+          "name": "Quiche Lorraine (Fatia)",
+          "unitPrice": 3.8,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c5-2",
+          "productId": "pr-capuccino",
+          "name": "Capuccino Cremoso",
+          "unitPrice": 2.3,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c5-3",
+          "productId": "pr-red-velvet",
+          "name": "Fatia Bolo Red Velvet",
+          "unitPrice": 4.2,
+          "qty": 2,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-6",
+      "code": "M-06",
+      "area": "Salão Principal",
+      "seats": 2,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-7",
+      "code": "M-07",
+      "area": "Esplanada",
+      "seats": 4,
+      "status": "Ocupada",
+      "occupiedSince": "12:30",
+      "guests": 4,
+      "waiter": "Carlos M.",
+      "cart": [
+        {
+          "id": "c7-1",
+          "productId": "pr-burger",
+          "name": "Hambúrguer Artesanal",
+          "unitPrice": 11.5,
+          "qty": 2,
+          "unit": "dose",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c7-2",
+          "productId": "pr-cafe-gelado",
+          "name": "Café Gelado Caramelo",
+          "unitPrice": 3.2,
+          "qty": 2,
+          "unit": "un",
+          "ivaRate": 23,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-8",
+      "code": "M-08",
+      "area": "Esplanada",
+      "seats": 4,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-9",
+      "code": "M-09",
+      "area": "Esplanada",
+      "seats": 2,
+      "status": "Ocupada",
+      "occupiedSince": "12:50",
+      "guests": 2,
+      "waiter": "Ana Paula",
+      "cart": [
+        {
+          "id": "c9-1",
+          "productId": "pr-menu-lanche",
+          "name": "Menu Lanche Chiado",
+          "unitPrice": 4.8,
+          "qty": 2,
+          "unit": "menu",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-10",
+      "code": "M-10",
+      "area": "Esplanada",
+      "seats": 6,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-11",
+      "code": "M-11",
+      "area": "Esplanada",
+      "seats": 4,
+      "status": "Conta Pedida",
+      "occupiedSince": "12:04",
+      "guests": 3,
+      "waiter": "Carlos M.",
+      "cart": [
+        {
+          "id": "c11-1",
+          "productId": "pr-salgados",
+          "name": "Sortido Salgados (4 un)",
+          "unitPrice": 5.2,
+          "qty": 3,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c11-2",
+          "productId": "pr-cha-gelado",
+          "name": "Chá Frio Pêssego & Hortelã",
+          "unitPrice": 2.6,
+          "qty": 3,
+          "unit": "un",
+          "ivaRate": 23,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-12",
+      "code": "M-12",
+      "area": "Esplanada",
+      "seats": 4,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-13",
+      "code": "M-13",
+      "area": "Balcão",
+      "seats": 2,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-14",
+      "code": "M-14",
+      "area": "Balcão",
+      "seats": 2,
+      "status": "Ocupada",
+      "occupiedSince": "13:02",
+      "guests": 1,
+      "waiter": "Beatriz S.",
+      "cart": [
+        {
+          "id": "c14-1",
+          "productId": "pr-croissant",
+          "name": "Croissant Brioche",
+          "unitPrice": 1.85,
+          "qty": 1,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c14-2",
+          "productId": "pr-capuccino",
+          "name": "Capuccino Cremoso",
+          "unitPrice": 2.3,
+          "qty": 1,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-15",
+      "code": "M-15",
+      "area": "Balcão",
+      "seats": 2,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-16",
+      "code": "M-16",
+      "area": "Balcão",
+      "seats": 2,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-17",
+      "code": "M-17",
+      "area": "Sala Privada",
+      "seats": 8,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-18",
+      "code": "M-18",
+      "area": "Sala Privada",
+      "seats": 10,
+      "status": "Ocupada",
+      "occupiedSince": "12:15",
+      "guests": 8,
+      "waiter": "Ana Paula",
+      "cart": [
+        {
+          "id": "c18-1",
+          "productId": "pr-club",
+          "name": "Sanduíche Club Doce Tejo",
+          "unitPrice": 8.9,
+          "qty": 6,
+          "unit": "dose",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c18-2",
+          "productId": "pr-semifrio",
+          "name": "Semifrio Frutos Silvestres",
+          "unitPrice": 4.1,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        },
+        {
+          "id": "c18-3",
+          "productId": "pr-matcha",
+          "name": "Matcha Latte Uji",
+          "unitPrice": 3.6,
+          "qty": 4,
+          "unit": "un",
+          "ivaRate": 13,
+          "sentToKitchen": true
+        }
+      ]
+    },
+    {
+      "id": "t-19",
+      "code": "M-19",
+      "area": "Sala Privada",
+      "seats": 6,
+      "status": "Livre",
+      "cart": []
+    },
+    {
+      "id": "t-20",
+      "code": "M-20",
+      "area": "Sala Privada",
+      "seats": 6,
+      "status": "Livre",
+      "cart": []
+    }
+  ],
+  "INITIAL_TABLE_AREAS": [
+    "Salão Principal",
+    "Esplanada",
+    "Balcão",
+    "Sala Privada"
+  ],
+  "INITIAL_WASTE_LOGS": [
+    {
+      "id": "w-1",
+      "timestamp": "Hoje 09:42",
+      "itemName": "Pastel de Nata",
+      "reason": "Queimado / Defeito Forno",
+      "qty": 6,
+      "unit": "un",
+      "costLoss": 2.34,
+      "operator": "Tiago R.",
+      "note": "Tabuleiro #03 excesso temperatura"
+    },
+    {
+      "id": "w-2",
+      "timestamp": "Hoje 11:15",
+      "itemName": "Croissant Brioche",
+      "reason": "Avaria / Queda",
+      "qty": 3,
+      "unit": "un",
+      "costLoss": 1.95,
+      "operator": "Beatriz S.",
+      "note": "Queda ao repor vitrina"
+    },
+    {
+      "id": "w-3",
+      "timestamp": "Ontem 20:10",
+      "itemName": "Pão de Mistura (Peso)",
+      "reason": "Excedente Fim de Dia",
+      "qty": 2.4,
+      "unit": "kg",
+      "costLoss": 2.88,
+      "operator": "Ana Paula",
+      "note": "Doado à Refood Chiado"
+    },
+    {
+      "id": "w-4",
+      "timestamp": "Ontem 20:05",
+      "itemName": "Donut Chocolate Belga",
+      "reason": "Excedente Fim de Dia",
+      "qty": 5,
+      "unit": "un",
+      "costLoss": 3.45,
+      "operator": "Sofia L."
+    },
+    {
+      "id": "w-5",
+      "timestamp": "Ontem 16:30",
+      "itemName": "Leite Gordo Vigor 1L",
+      "stockId": "st-leite",
+      "reason": "Prazo Validade",
+      "qty": 2,
+      "unit": "L",
+      "costLoss": 2.1,
+      "operator": "Carlos M."
+    }
+  ],
+  "POS_SCREEN_OPTIONS": [
+    {
+      "id": "mesas",
+      "label": "Mesas e Salão",
+      "icon": "table_restaurant"
+    },
+    {
+      "id": "balcao",
+      "label": "Balcão Rápido",
+      "icon": "storefront"
+    },
+    {
+      "id": "pedido",
+      "label": "Pedido da Mesa",
+      "icon": "point_of_sale"
+    },
+    {
+      "id": "kds",
+      "label": "Cozinha / Forno",
+      "icon": "soup_kitchen"
+    },
+    {
+      "id": "encomendas",
+      "label": "Encomendas",
+      "icon": "cake"
+    },
+    {
+      "id": "stocks",
+      "label": "Stocks",
+      "icon": "inventory_2"
+    },
+    {
+      "id": "producao",
+      "label": "Produção & Fichas",
+      "icon": "bakery_dining"
+    },
+    {
+      "id": "quebras",
+      "label": "Quebras & Sobras",
+      "icon": "delete_sweep"
+    },
+    {
+      "id": "fornecedores",
+      "label": "Fornecedores & Alerg.",
+      "icon": "local_shipping"
+    },
+    {
+      "id": "analytics",
+      "label": "Analytics",
+      "icon": "monitoring"
+    },
+    {
+      "id": "clientes",
+      "label": "Clientes",
+      "icon": "group"
+    },
+    {
+      "id": "zreport",
+      "label": "Caixa & Z-Report",
+      "icon": "account_balance_wallet"
+    },
+    {
+      "id": "fiscal",
+      "label": "Fiscal AT",
+      "icon": "receipt_long"
+    },
+    {
+      "id": "definicoes",
+      "label": "Definições",
+      "icon": "settings"
+    }
+  ],
+  "STAFF_ROLE_PRESETS": [
+    {
+      "id": "gerente",
+      "label": "Gerente de Turno",
+      "defaultScreen": "mesas",
+      "allowedScreens": [
+        "mesas",
+        "balcao",
+        "pedido",
+        "kds",
+        "encomendas",
+        "stocks",
+        "producao",
+        "quebras",
+        "fornecedores",
+        "analytics",
+        "clientes",
+        "zreport",
+        "fiscal",
+        "definicoes"
+      ]
+    },
+    {
+      "id": "chefe-sala",
+      "label": "Chefe de Sala / Mesas",
+      "defaultScreen": "mesas",
+      "allowedScreens": [
+        "mesas",
+        "pedido",
+        "balcao",
+        "encomendas",
+        "clientes",
+        "zreport"
+      ]
+    },
+    {
+      "id": "caixa-balcao",
+      "label": "Caixa & Balcão",
+      "defaultScreen": "balcao",
+      "allowedScreens": [
+        "balcao",
+        "mesas",
+        "pedido",
+        "encomendas",
+        "clientes",
+        "zreport"
+      ]
+    },
+    {
+      "id": "pasteleiro",
+      "label": "Pasteleiro / Forno",
+      "defaultScreen": "kds",
+      "allowedScreens": [
+        "kds",
+        "producao",
+        "stocks",
+        "quebras",
+        "fornecedores",
+        "encomendas"
+      ]
+    },
+    {
+      "id": "atendimento",
+      "label": "Atendimento Balcão",
+      "defaultScreen": "balcao",
+      "allowedScreens": [
+        "balcao",
+        "mesas",
+        "pedido",
+        "clientes"
+      ]
+    }
+  ]
+}
